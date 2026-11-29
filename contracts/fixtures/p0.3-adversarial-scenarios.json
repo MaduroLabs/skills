@@ -1,0 +1,13 @@
+{
+  "fixtureId": "P0.3-ADVERSARIAL-SCENARIOS-001",
+  "version": "0.1.0",
+  "evaluatedAt": "2026-11-29T12:00:00Z",
+  "scenarios": [
+    {
+      "id": "unknown-change-effect",
+      "task": "Adjust toolbar spacing using an unsupported change classification.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "unknown-effect", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "change": "Adjust spacing with an unsupported effect label."}
+    }
+  ]
+}

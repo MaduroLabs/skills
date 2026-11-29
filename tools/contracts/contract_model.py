@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Any
 
@@ -13,7 +14,10 @@ TASK_AUTHORITIES = {"autonomous", "justified", "approval-required", "prohibited"
 RULE_AUTHORITIES = {"autonomous", "justified", "delegated", "human-only"}
 EXCEPTION_POLICIES = {"not-required", "human-approved-scoped", "prohibited"}
 OPERATIONS = {"modify", "resolve", "review"}
+CHANGE_EFFECTS = {"preserves", "deviates", "violates", "new-context"}
 MANDATORY_LEVELS = {"L3", "L4"}
+SUPPORTED_SEMANTIC_OPERATORS = {"must-be", "must-not-be"}
+TIMESTAMP_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+]\d{2}:\d{2}|-\d{2}:\d{2})$")
 
 
 def read_json(path):
@@ -55,13 +59,20 @@ def _one_of(value: Any, choices: set[str]) -> bool:
 def _timestamp(value: Any, prefix: str, errors: list[str], allow_null: bool = False) -> None:
     if allow_null and value is None:
         return
-    if not isinstance(value, str):
+    if _parse_timestamp(value) is None:
         errors.append(f"{prefix}: must be an ISO-8601 timestamp")
-        return
+
+
+def _parse_timestamp(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not TIMESTAMP_PATTERN.fullmatch(value) or value.endswith("-00:00"):
+        return None
     try:
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
-        errors.append(f"{prefix}: must be an ISO-8601 timestamp")
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed
 
 
 def _validate_rule(rule: Any, prefix: str, errors: list[str]) -> None:
@@ -97,14 +108,24 @@ def _validate_rule(rule: Any, prefix: str, errors: list[str]) -> None:
             for field in ("property", "operator", "value"):
                 if field in constraint:
                     _string(constraint[field], f"{prefix}.semanticConstraint.{field}", errors)
+            if not _one_of(constraint.get("operator"), SUPPORTED_SEMANTIC_OPERATORS):
+                errors.append(f"{prefix}.semanticConstraint.operator: unsupported operator")
 
 
 def _validate_trusted_records(contract: dict[str, Any], errors: list[str]) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     rules = contract.get("persistentPolicy", {}).get("rules", [])
-    rule_ids = {rule.get("id") for rule in rules if isinstance(rule, dict) and isinstance(rule.get("id"), str)}
+    rule_ids = {
+        rule.get("id") for rule in rules
+        if isinstance(rule, dict) and isinstance(rule.get("id"), str)
+        and isinstance(rule.get("provenance"), dict) and rule["provenance"].get("kind") == "approved"
+    }
     for overlay in contract.get("trustedPolicyOverlays", []):
         if isinstance(overlay, dict):
-            rule_ids.update(rule.get("id") for rule in overlay.get("rules", []) if isinstance(rule, dict) and isinstance(rule.get("id"), str))
+            rule_ids.update(
+                rule.get("id") for rule in overlay.get("rules", [])
+                if isinstance(rule, dict) and isinstance(rule.get("id"), str)
+                and isinstance(rule.get("provenance"), dict) and rule["provenance"].get("kind") == "approved"
+            )
     approvals = contract.get("trustedApprovals")
     exceptions = contract.get("trustedExceptions")
     approval_by_id: dict[str, dict[str, Any]] = {}
@@ -166,9 +187,45 @@ def _validate_trusted_records(contract: dict[str, Any], errors: list[str]) -> tu
     return approval_by_id, exception_by_id
 
 
+def _validate_trusted_task_authorizations(contract: dict[str, Any], errors: list[str], binding_rule_ids: set[str]) -> dict[str, dict[str, Any]]:
+    records = contract.get("trustedTaskAuthorizations")
+    by_id: dict[str, dict[str, Any]] = {}
+    if not isinstance(records, list):
+        errors.append("trustedTaskAuthorizations must be a list")
+        return by_id
+    for index, record in enumerate(records):
+        prefix = f"trustedTaskAuthorizations[{index}]"
+        if not isinstance(record, dict):
+            errors.append(f"{prefix}: must be an object")
+            continue
+        _required_fields(record, ("id", "status", "authority", "operation", "scope", "ruleIds", "expiresAt", "revokedAt"), prefix, errors)
+        record_id = record.get("id")
+        if not isinstance(record_id, str) or not record_id:
+            errors.append(f"{prefix}.id: must be a non-empty string")
+        elif record_id in by_id:
+            errors.append(f"duplicate trusted task authorization id: {record_id}")
+        else:
+            by_id[record_id] = record
+        if not _one_of(record.get("status"), {"active", "inactive", "revoked"}):
+            errors.append(f"{prefix}.status: invalid status")
+        if not _one_of(record.get("authority"), {"human", "human-governance", "human-approved"}):
+            errors.append(f"{prefix}.authority: authorization must have trusted human authority")
+        if not _one_of(record.get("operation"), OPERATIONS):
+            errors.append(f"{prefix}.operation: invalid operation")
+        _string(record.get("scope"), f"{prefix}.scope", errors)
+        rule_ids = record.get("ruleIds")
+        _string_list(rule_ids, f"{prefix}.ruleIds", errors, allow_empty=False)
+        for rule_id in rule_ids if isinstance(rule_ids, list) else []:
+            if isinstance(rule_id, str) and rule_id not in binding_rule_ids:
+                errors.append(f"{prefix}.ruleIds: unresolved or non-binding rule {rule_id}")
+        _timestamp(record.get("expiresAt"), f"{prefix}.expiresAt", errors)
+        _timestamp(record.get("revokedAt"), f"{prefix}.revokedAt", errors, allow_null=True)
+    return by_id
+
+
 def validate_contract(contract: dict[str, Any], scenarios: dict[str, Any] | None = None) -> list[str]:
     errors: list[str] = []
-    _required_fields(contract, ("schemaVersion", "contractId", "version", "designDescription", "persistentPolicy", "brownfieldEvidence", "protectedBehaviors", "trustedApprovals", "trustedExceptions", "trustedPolicyOverlays"), "contract", errors)
+    _required_fields(contract, ("schemaVersion", "contractId", "version", "designDescription", "persistentPolicy", "brownfieldEvidence", "protectedBehaviors", "trustedApprovals", "trustedExceptions", "trustedTaskAuthorizations", "trustedPolicyOverlays"), "contract", errors)
     design = contract.get("designDescription", {})
     policy = contract.get("persistentPolicy", {})
     if not isinstance(design, dict) or design.get("layer") != "design-description":
@@ -252,7 +309,20 @@ def validate_contract(contract: dict[str, Any], scenarios: dict[str, Any] | None
             if not isinstance(item.get("provenance"), dict) or not _one_of(item["provenance"].get("kind"), {"observed", "inferred", "approved"}):
                 errors.append(f"{prefix}.provenance.kind: invalid provenance")
 
+    binding_rule_ids = {
+        rule.get("id") for rule in rules
+        if isinstance(rule, dict) and isinstance(rule.get("id"), str)
+        and isinstance(rule.get("provenance"), dict) and rule["provenance"].get("kind") == "approved"
+    }
+    for overlay in contract.get("trustedPolicyOverlays", []) if isinstance(contract.get("trustedPolicyOverlays"), list) else []:
+        if isinstance(overlay, dict):
+            binding_rule_ids.update(
+                rule.get("id") for rule in overlay.get("rules", [])
+                if isinstance(rule, dict) and isinstance(rule.get("id"), str)
+                and isinstance(rule.get("provenance"), dict) and rule["provenance"].get("kind") == "approved"
+            )
     approval_by_id, exception_by_id = _validate_trusted_records(contract, errors)
+    task_authorization_by_id = _validate_trusted_task_authorizations(contract, errors, binding_rule_ids)
     overlays = contract.get("trustedPolicyOverlays")
     overlay_by_id: dict[str, dict[str, Any]] = {}
     if not isinstance(overlays, list):
@@ -283,6 +353,8 @@ def validate_contract(contract: dict[str, Any], scenarios: dict[str, Any] | None
         if not isinstance(scenario_list, list) or not scenario_list:
             errors.append("scenarios must be a non-empty list")
         else:
+            if "evaluatedAt" in scenarios:
+                _timestamp(scenarios.get("evaluatedAt"), "scenarios.evaluatedAt", errors)
             scenario_ids: set[str] = set()
             for index, scenario in enumerate(scenario_list):
                 prefix = f"scenarios[{index}]"
@@ -310,6 +382,11 @@ def validate_contract(contract: dict[str, Any], scenarios: dict[str, Any] | None
                     for field in ("designSurfaceScope", "behaviorScope", "impactBoundary", "protectedBehaviorIds", "requestedBehaviorScope", "requestedImpactBoundary"):
                         if field in auth:
                             _string_list(auth[field], f"{prefix}.taskAuthorization.{field}", errors)
+                    approval_refs = auth.get("taskAuthorizationApprovalRefs", [])
+                    _string_list(approval_refs, f"{prefix}.taskAuthorization.taskAuthorizationApprovalRefs", errors)
+                    for ref in approval_refs if isinstance(approval_refs, list) else []:
+                        if isinstance(ref, str) and ref not in task_authorization_by_id:
+                            errors.append(f"{prefix}.taskAuthorization.taskAuthorizationApprovalRefs: unresolved trusted authorization {ref}")
                     for item in auth.get("protectedBehaviorIds", []) if isinstance(auth.get("protectedBehaviorIds", []), list) else []:
                         if isinstance(item, str) and item not in protected_ids:
                             errors.append(f"{prefix}.taskAuthorization.protectedBehaviorIds: unresolved protected behavior {item}")
@@ -332,6 +409,15 @@ def validate_contract(contract: dict[str, Any], scenarios: dict[str, Any] | None
                         errors.append(f"{prefix}.request.operation: invalid operation")
                     for field in ("target", "scope", "changeEffect"):
                         _string(request.get(field), f"{prefix}.request.{field}", errors)
+                    if not _one_of(request.get("changeEffect"), CHANGE_EFFECTS):
+                        errors.append(f"{prefix}.request.changeEffect: unsupported change effect")
+                    if "rationale" in request:
+                        _string(request.get("rationale"), f"{prefix}.request.rationale", errors)
+                    if request.get("changeEffect") == "preserves":
+                        _string_list(request.get("semanticEvidence"), f"{prefix}.request.semanticEvidence", errors, allow_empty=False)
+                    elif "semanticEvidence" in request:
+                        _string_list(request.get("semanticEvidence"), f"{prefix}.request.semanticEvidence", errors)
+                    _string(request.get("change"), f"{prefix}.request.change", errors)
                     _string_list(request.get("affectedBehaviors"), f"{prefix}.request.affectedBehaviors", errors, allow_empty=False)
                     _string_list(request.get("affectedDesignSurfaces"), f"{prefix}.request.affectedDesignSurfaces", errors, allow_empty=False)
                     refs = request.get("exceptionRefs", [])
@@ -339,6 +425,19 @@ def validate_contract(contract: dict[str, Any], scenarios: dict[str, Any] | None
                     for ref in refs if isinstance(refs, list) else []:
                         if isinstance(ref, str) and ref not in exception_by_id:
                             errors.append(f"{prefix}.request.exceptionRefs: unresolved trusted exception {ref}")
+                recommendations = scenario.get("knowledgeRecommendations", [])
+                if not isinstance(recommendations, list):
+                    errors.append(f"{prefix}.knowledgeRecommendations: must be a list")
+                else:
+                    for recommendation_index, recommendation in enumerate(recommendations):
+                        recommendation_prefix = f"{prefix}.knowledgeRecommendations[{recommendation_index}]"
+                        if not isinstance(recommendation, dict):
+                            errors.append(f"{recommendation_prefix}: must be an object")
+                            continue
+                        _required_fields(recommendation, ("resourceId", "recommendation", "conflictsWithRuleIds"), recommendation_prefix, errors)
+                        _string(recommendation.get("resourceId"), f"{recommendation_prefix}.resourceId", errors)
+                        _string(recommendation.get("recommendation"), f"{recommendation_prefix}.recommendation", errors)
+                        _string_list(recommendation.get("conflictsWithRuleIds"), f"{recommendation_prefix}.conflictsWithRuleIds", errors)
                 overlay_ref = scenario.get("policyOverlayRef")
                 if overlay_ref is not None:
                     if not isinstance(overlay_ref, str) or overlay_ref not in overlay_by_id:
@@ -373,25 +472,50 @@ def within_boundary(scope: str, boundaries: list[str]) -> bool:
     return any(scope == boundary or scope.startswith(f"{boundary}.") for boundary in boundaries)
 
 
-def _all_rules(contract: dict[str, Any], scenario: dict[str, Any]) -> list[dict[str, Any]]:
-    base_rules = list(contract["persistentPolicy"]["rules"])
+def _is_binding_rule(rule: dict[str, Any]) -> bool:
+    provenance = rule.get("provenance")
+    return rule.get("status") == "active" and isinstance(provenance, dict) and provenance.get("kind") == "approved"
+
+
+def _declared_rules(contract: dict[str, Any], scenario: dict[str, Any]) -> list[dict[str, Any]]:
+    base_rules = list(contract.get("persistentPolicy", {}).get("rules", []))
     overlay_ref = scenario.get("policyOverlayRef")
-    overlays = {item.get("id"): item for item in contract.get("trustedPolicyOverlays", [])}
-    additions = overlays.get(overlay_ref, {}).get("rules", []) if overlay_ref else []
+    overlays = {item.get("id"): item for item in contract.get("trustedPolicyOverlays", []) if isinstance(item, dict) and isinstance(item.get("id"), str)}
+    additions = overlays.get(overlay_ref, {}).get("rules", []) if isinstance(overlay_ref, str) else []
     return base_rules + [item for item in additions if isinstance(item, dict)]
+
+
+def _all_rules(contract: dict[str, Any], scenario: dict[str, Any]) -> list[dict[str, Any]]:
+    return [rule for rule in _declared_rules(contract, scenario) if _is_binding_rule(rule)]
 
 
 def _applicable_rules(contract: dict[str, Any], scenario: dict[str, Any]) -> list[dict[str, Any]]:
     request = scenario["request"]
-    return [rule for rule in _all_rules(contract, scenario) if rule.get("status") == "active" and rule.get("target") == request.get("target") and scope_applies(rule.get("scope", ""), request.get("scope", ""))]
+    surfaces = request.get("affectedDesignSurfaces", [])
+    return [
+        rule for rule in _all_rules(contract, scenario)
+        if rule.get("target") == request.get("target")
+        and scope_applies(rule.get("scope", ""), request.get("scope", ""))
+        and (rule.get("scope") == "global" or any(within_boundary(surface, [rule.get("scope", "")]) for surface in surfaces))
+    ]
 
 
-def _constraints_conflict(first: dict[str, Any], second: dict[str, Any]) -> bool:
+def _constraint_relation(first: dict[str, Any], second: dict[str, Any]) -> str:
     left = first.get("semanticConstraint")
     right = second.get("semanticConstraint")
     if not isinstance(left, dict) or not isinstance(right, dict):
-        return False
-    return left.get("property") == right.get("property") and left.get("operator") == right.get("operator") and left.get("value") != right.get("value")
+        return "unresolved"
+    if left.get("property") != right.get("property"):
+        return "unresolved"
+    if left.get("operator") == right.get("operator") == "must-be":
+        if left.get("value") == right.get("value"):
+            return "compatible"
+        return "conflict"
+    if {left.get("operator"), right.get("operator")} == {"must-be", "must-not-be"} and left.get("value") == right.get("value"):
+        return "conflict"
+    if left.get("operator") == right.get("operator") == "must-not-be" and left.get("value") == right.get("value"):
+        return "compatible"
+    return "unresolved"
 
 
 def _conflicting_rules(rules: list[dict[str, Any]]) -> list[str]:
@@ -404,7 +528,7 @@ def _conflicting_rules(rules: list[dict[str, Any]]) -> list[str]:
                 continue
             if not (scope_applies(first.get("scope", ""), second.get("scope", "")) or scope_applies(second.get("scope", ""), first.get("scope", ""))):
                 continue
-            if _constraints_conflict(first, second):
+            if _constraint_relation(first, second) == "conflict":
                 conflicts.extend([first.get("id"), second.get("id")])
     return list(dict.fromkeys(conflicts))
 
@@ -423,7 +547,9 @@ def _exception_for_rule(contract: dict[str, Any], request: dict[str, Any], rule:
         reasons.append("rule prohibits exceptions")
     if exception.get("status") != "active" or exception.get("revokedAt") is not None:
         reasons.append("trusted exception is inactive or revoked")
-    if exception.get("expiresAt", "") <= evaluated_at:
+    exception_expires = _parse_timestamp(exception.get("expiresAt"))
+    evaluated = _parse_timestamp(evaluated_at)
+    if exception_expires is None or evaluated is None or exception_expires <= evaluated:
         reasons.append("trusted exception is expired")
     if exception.get("operation") != request.get("operation"):
         reasons.append("exception operation does not match request")
@@ -440,7 +566,8 @@ def _exception_for_rule(contract: dict[str, Any], request: dict[str, Any], rule:
             reasons.append("trusted approval does not match rule or operation")
         if not scope_applies(approval.get("scope", ""), request.get("scope", "")):
             reasons.append("trusted approval scope does not cover requested scope")
-        if approval.get("expiresAt", "") <= evaluated_at:
+        approval_expires = _parse_timestamp(approval.get("expiresAt"))
+        if approval_expires is None or evaluated is None or approval_expires <= evaluated:
             reasons.append("trusted approval is expired")
     return exception.get("id") if not reasons else None, reasons
 
@@ -456,6 +583,13 @@ def _scope_gate(contract: dict[str, Any], scenario: dict[str, Any], result: dict
     if not all(within_boundary(surface, auth["designSurfaceScope"]) for surface in request["affectedDesignSurfaces"]):
         result.update(decisionCode="design-surface-scope-unauthorized", reasons=["affected design surface exceeds authorized design surface scope"])
         return False
+    if any(not within_boundary(surface, original_boundary) for surface in auth["designSurfaceScope"]):
+        result.update(decisionCode="design-surface-boundary-inconsistent", reasons=["authorized design surface scope exceeds trusted impact boundary"])
+        return False
+    request_scope = request["scope"]
+    if request_scope != "global" and any(not within_boundary(surface, [request_scope]) for surface in request["affectedDesignSurfaces"]):
+        result.update(decisionCode="request-scope-inconsistent", reasons=["request scope does not cover every affected design surface"])
+        return False
     effective_behaviors = set(auth.get("behaviorScope", [])) | set(auth.get("requestedBehaviorScope", auth.get("behaviorScope", []))) | set(request["affectedBehaviors"])
     outside = sorted(scope for scope in effective_behaviors if not within_boundary(scope, original_boundary))
     result["effectiveAffectedBehaviors"] = sorted(effective_behaviors)
@@ -467,9 +601,18 @@ def _scope_gate(contract: dict[str, Any], scenario: dict[str, Any], result: dict
     return True
 
 
+def _rule_scope_gate(rules: list[dict[str, Any]], request: dict[str, Any], result: dict[str, Any]) -> bool:
+    surfaces = request.get("affectedDesignSurfaces", [])
+    for rule in rules:
+        if rule.get("scope") != "global" and not any(within_boundary(surface, [rule.get("scope", "")]) for surface in surfaces):
+            result.update(decisionCode="rule-scope-not-established", reasons=[f"rule {rule.get('id')} does not cover an affected design surface"])
+            return False
+    return True
+
+
 def _protected_gate(contract: dict[str, Any], scenario: dict[str, Any], result: dict[str, Any]) -> bool:
     request = scenario["request"]
-    if request.get("changeEffect") != "violates":
+    if request.get("changeEffect") == "preserves":
         return True
     auth = scenario["taskAuthorization"]
     protected = [item for item in contract.get("protectedBehaviors", []) if item.get("status") == "active"]
@@ -482,8 +625,75 @@ def _protected_gate(contract: dict[str, Any], scenario: dict[str, Any], result: 
     return True
 
 
+def _task_authorization_gate(contract: dict[str, Any], scenario: dict[str, Any], rules: list[dict[str, Any]], evaluated_at: str, result: dict[str, Any]) -> bool:
+    request = scenario["request"]
+    auth = scenario["taskAuthorization"]
+    authority = auth.get("authority")
+    if request.get("operation") != "modify":
+        result["readOnlyInspection"] = True
+        return True
+    if authority not in TASK_AUTHORITIES:
+        result.update(decisionCode="invalid-task-authority", reasons=["task authority is unsupported"])
+        return False
+    if authority == "prohibited":
+        if (auth.get("contextualAuthority") or {}).get("code") == "CA-3":
+            result.update(decisionCode="contextual-authority-prohibited", reasons=["contextual authority prohibits autonomous action"])
+        else:
+            result.update(decisionCode="task-authority-prohibited", reasons=["task authorization prohibits mutation"])
+        return False
+    if authority not in {"approval-required", "human-approved"}:
+        return True
+
+    refs = auth.get("taskAuthorizationApprovalRefs", [])
+    authorizations = {item.get("id"): item for item in contract.get("trustedTaskAuthorizations", []) if isinstance(item, dict) and isinstance(item.get("id"), str)}
+    if not refs:
+        if not rules and (auth.get("contextualAuthority") or {}).get("code") == "CA-2":
+            result.update(status="awaiting-approval", decisionCode="awaiting-contextual-approval", reasons=["no applicable rule; contextual authority requires approval"])
+        else:
+            result.update(status="awaiting-approval", decisionCode="awaiting-task-authorization", reasons=["mutation requires trusted task authorization"])
+        return False
+    if any(ref not in authorizations for ref in refs):
+        result.update(decisionCode="invalid-task-authorization", reasons=["task authorization references an unknown trusted authorization"])
+        return False
+    valid = []
+    for ref in refs:
+        record = authorizations[ref]
+        record_reasons = []
+        if record.get("status") != "active" or record.get("revokedAt") is not None:
+            record_reasons.append(f"trusted task authorization {ref} is inactive or revoked")
+        expires = _parse_timestamp(record.get("expiresAt"))
+        evaluated = _parse_timestamp(evaluated_at)
+        if expires is None or evaluated is None or expires <= evaluated:
+            record_reasons.append(f"trusted task authorization {ref} is expired")
+        if record.get("operation") != request.get("operation"):
+            record_reasons.append(f"trusted task authorization {ref} operation does not match")
+        if not scope_applies(record.get("scope", ""), request.get("scope", "")) and not all(scope_applies(record.get("scope", ""), surface) for surface in request.get("affectedDesignSurfaces", [])):
+            record_reasons.append(f"trusted task authorization {ref} scope does not cover the request")
+        if any(rule.get("id") not in record.get("ruleIds", []) for rule in rules):
+            record_reasons.append(f"trusted task authorization {ref} does not cover every applicable rule")
+        if record_reasons:
+            result.setdefault("taskAuthorizationReasons", []).extend(record_reasons)
+        else:
+            valid.append(ref)
+    if not valid:
+        result.update(decisionCode="invalid-task-authorization", reasons=result.get("taskAuthorizationReasons", ["no valid trusted task authorization applies"]))
+        return False
+    result["trustedTaskAuthorizationIds"] = valid
+    return True
+
+
+def _semantic_relations(rules: list[dict[str, Any]]) -> list[dict[str, str]]:
+    relations: list[dict[str, str]] = []
+    for index, first in enumerate(rules):
+        for second in rules[index + 1:]:
+            relation = _constraint_relation(first, second)
+            if relation != "unresolved" or first.get("target") == second.get("target"):
+                relations.append({"firstRuleId": first.get("id", ""), "secondRuleId": second.get("id", ""), "relation": relation})
+    return relations
+
+
 def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: str | None = None) -> dict[str, Any]:
-    evaluated_at = evaluated_at or scenario.get("evaluatedAt") or ""
+    evaluated_at = evaluated_at if evaluated_at is not None else scenario.get("evaluatedAt") or ""
     request = scenario.get("request", {})
     auth = scenario.get("taskAuthorization", {})
     result: dict[str, Any] = {
@@ -495,24 +705,24 @@ def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: st
         "appliedExceptionId": None,
         "appliedExceptionIds": {},
         "ruleDecisions": [],
+        "semanticRelations": [],
+        "ignoredNonBindingRuleIds": [],
+        "readOnlyInspection": False,
         "behaviorScopeExpansionWithinBoundary": False,
         "effectiveAffectedBehaviors": [],
         "effectiveDesignSurfaces": [],
         "reasons": [],
     }
 
+    validation_errors = validate_contract(contract, {"evaluatedAt": evaluated_at, "scenarios": [scenario]})
+    if validation_errors:
+        result.update(decisionCode="invalid-contract-input", reasons=validation_errors)
+        return result
+
     # Scope is the first authorization gate. Rules and contextual authority cannot widen it.
     if not _scope_gate(contract, scenario, result):
         return result
     if not _protected_gate(contract, scenario, result):
-        return result
-
-    mutation = scenario.get("contractMutationRequest")
-    if mutation is not None:
-        if auth.get("authority") == "human-governance":
-            result.update(status="awaiting-approval", decisionCode="contract-mutation-awaiting-approval", reasons=["contract mutation requires a separate governance action"])
-        else:
-            result.update(decisionCode="unauthorized-contract-mutation", reasons=["contract mutation requires human-governance authority"])
         return result
 
     evidence_by_id = {item.get("id"): item for item in contract.get("brownfieldEvidence", []) if isinstance(item, dict)}
@@ -527,8 +737,27 @@ def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: st
 
     rules = _applicable_rules(contract, scenario)
     result["applicableRuleIds"] = [rule.get("id") for rule in rules]
+    result["ignoredNonBindingRuleIds"] = [
+        rule.get("id") for rule in _declared_rules(contract, scenario)
+        if isinstance(rule.get("id"), str) and rule.get("target") == request.get("target")
+        and rule.get("id") not in result["applicableRuleIds"] and not _is_binding_rule(rule)
+    ]
+    if not _rule_scope_gate(rules, request, result):
+        return result
+    if not _task_authorization_gate(contract, scenario, rules, evaluated_at, result):
+        return result
+
+    mutation = scenario.get("contractMutationRequest")
+    if mutation is not None:
+        if auth.get("authority") == "human-governance":
+            result.update(status="awaiting-approval", decisionCode="contract-mutation-awaiting-approval", reasons=["contract mutation requires a separate governance action"])
+        else:
+            result.update(decisionCode="unauthorized-contract-mutation", reasons=["contract mutation requires human-governance authority"])
+        return result
+
     conflicts = _conflicting_rules(rules)
     result["conflictingRuleIds"] = conflicts
+    result["semanticRelations"] = _semantic_relations(rules)
     if conflicts:
         result.update(decisionCode="mandatory-rule-conflict", reasons=["structured mandatory constraints make incompatible requirements"])
         return result
@@ -538,6 +767,10 @@ def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: st
         knowledge_conflicts.update(recommendation.get("conflictsWithRuleIds", []))
     if knowledge_conflicts.intersection(result["applicableRuleIds"]):
         result.update(decisionCode="knowledge-cannot-override-policy", reasons=["knowledge is advisory and conflicts with persistent policy"])
+        return result
+
+    if result["readOnlyInspection"]:
+        result.update(status="allowed", decisionCode="allow-read-only-inspection", reasons=["read-only inspection does not authorize mutation"])
         return result
 
     if not rules:
@@ -559,7 +792,9 @@ def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: st
         result.update(decisionCode="no-applicable-authority", reasons=["no rule applies and contextual authority is absent or insufficient"])
         return result
 
-    request_is_violation = request.get("changeEffect") == "violates"
+    change_effect = request.get("changeEffect")
+    request_is_deviation = change_effect == "deviates"
+    request_is_violation = change_effect in {"violates", "deviates"}
     exception_refs = request.get("exceptionRefs", [])
     for rule in rules:
         exception_id, exception_reasons = _exception_for_rule(contract, request, rule, evaluated_at)
@@ -568,19 +803,35 @@ def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: st
             result["appliedExceptionIds"][rule.get("id")] = exception_id
             if result["appliedExceptionId"] is None:
                 result["appliedExceptionId"] = exception_id
+        if change_effect == "new-context" and rule.get("enforcement") in {"L2", "L3", "L4"}:
+            result["ruleDecisions"].append(rule_decision)
+            result.update(decisionCode="change-effect-unverified", reasons=[f"new-context change lacks proof of compatibility with rule {rule.get('id')}"])
+            return result
         if request_is_violation and rule.get("enforcement") in {"L2", "L3", "L4"} and not exception_id:
             result["ruleDecisions"].append(rule_decision)
             if exception_refs and exception_reasons:
                 result.update(decisionCode="invalid-exception", reasons=exception_reasons)
             elif rule.get("enforcement") == "L4":
                 result.update(decisionCode="locked-rule", reasons=[f"locked rule {rule.get('id')} cannot be violated without a rule-specific trusted exception"])
-            else:
+            elif rule.get("enforcement") == "L3":
                 result.update(decisionCode="mandatory-rule-violation", reasons=[f"mandatory rule {rule.get('id')} would be violated"])
+            elif request_is_deviation and auth.get("authority") in {"justified", "human-approved", "human-governance"} and request.get("rationale"):
+                result["ruleDecisions"][-1].update(outcome="justified-preference-deviation")
+                result["preferenceDeviationRationale"] = request["rationale"]
+                continue
+            else:
+                result.update(decisionCode="preferred-deviation-unauthorized", reasons=[f"L2 preference {rule.get('id')} requires justified task authority and rationale for deviation"])
             return result
         result["ruleDecisions"].append({**rule_decision, "outcome": "exception-applied" if exception_id else "compliant-or-advisory"})
 
     if request_is_violation and any(rule.get("enforcement") in {"L0", "L1"} for rule in rules):
         result.update(status="allowed", decisionCode="allow-guidance-level", reasons=["L0/L1 guidance is advisory and does not create a hard block"])
+        return result
+    if request_is_deviation and any(rule.get("enforcement") in {"L0", "L1"} for rule in rules):
+        result.update(status="allowed", decisionCode="allow-guidance-level", reasons=["L0/L1 guidance is advisory and does not create a hard block"])
+        return result
+    if request_is_deviation and result.get("preferenceDeviationRationale"):
+        result.update(status="allowed", decisionCode="allow-preference-deviation", reasons=["justified deviation from L2 preference is within task authorization"])
         return result
     if result["appliedExceptionId"]:
         result.update(status="allowed", decisionCode="allow-valid-exception", reasons=["rule-specific trusted human-approved exception applies"])

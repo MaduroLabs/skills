@@ -34,6 +34,22 @@ def resolve(scenario_id):
 
 
 class P03AdaptiveContractTests(unittest.TestCase):
+    @staticmethod
+    def _merge(base, overrides):
+        for key, value in overrides.items():
+            if isinstance(value, dict) and isinstance(base.get(key), dict):
+                P03AdaptiveContractTests._merge(base[key], value)
+            else:
+                base[key] = copy.deepcopy(value)
+
+    @staticmethod
+    def _remove_path(value, path):
+        parts = path.split(".")
+        current = value
+        for part in parts[:-1]:
+            current = current[part]
+        del current[parts[-1]]
+
     def test_contract_and_scenarios_validate_as_separate_layers(self):
         result = run_json([
             sys.executable,
@@ -161,8 +177,55 @@ class P03AdaptiveContractTests(unittest.TestCase):
             if overlay["id"] == "POLICY-CONFLICT-FIXTURE":
                 for rule in overlay["rules"]:
                     rule.pop("semanticConstraint", None)
-        result = resolve_model(contract, next(item for item in json.loads(SCENARIOS.read_text())["scenarios"] if item["id"] == "conflicting-mandatory-rules"))
+        scenarios = json.loads(SCENARIOS.read_text())
+        result = resolve_model(contract, next(item for item in scenarios["scenarios"] if item["id"] == "conflicting-mandatory-rules"), scenarios["evaluatedAt"])
         self.assertEqual(result["conflictingRuleIds"], [])
+
+    def test_authorization_invariant_matrix_uses_independent_expectations(self):
+        matrix = json.loads((ROOT / "tests/fixtures/p0.3-authorization-matrix.json").read_text())
+        scenarios = json.loads(SCENARIOS.read_text())
+        by_id = {item["id"]: item for item in scenarios["scenarios"]}
+        contract = json.loads(CONTRACT.read_text())
+        for row in matrix["rows"]:
+            scenario = copy.deepcopy(by_id[row["baseScenarioId"]])
+            self._merge(scenario, row.get("overrides", {}))
+            for path in row.get("removePaths", []):
+                self._remove_path(scenario, path)
+            result = resolve_model(contract, scenario, scenarios["evaluatedAt"])
+            self.assertEqual((result["status"], result["decisionCode"]), (row["expected"]["status"], row["expected"]["decisionCode"]), row["id"])
+
+    def test_timestamp_and_semantic_operator_validation_fail_closed(self):
+        contract = json.loads(CONTRACT.read_text())
+        scenarios = json.loads(SCENARIOS.read_text())
+        bad_time = copy.deepcopy(scenarios)
+        bad_time["evaluatedAt"] = "2026-11-29 12:00:00"
+        self.assertTrue(any("evaluatedAt" in error for error in validate_contract(contract, bad_time)))
+        bad_rule = copy.deepcopy(contract)
+        bad_rule["persistentPolicy"]["rules"][4]["semanticConstraint"]["operator"] = "maybe"
+        self.assertTrue(any("unsupported operator" in error for error in validate_contract(bad_rule)))
+
+        bad_knowledge = copy.deepcopy(scenarios)
+        bad_knowledge["scenarios"][0]["knowledgeRecommendations"] = [{"resourceId": "K-1", "recommendation": "bad", "conflictsWithRuleIds": [{}]}]
+        self.assertTrue(any("conflictsWithRuleIds" in error for error in validate_contract(contract, bad_knowledge)))
+
+        adversarial = json.loads((ROOT / "contracts/fixtures/p0.3-adversarial-scenarios.json").read_text())
+        errors = validate_contract(contract, adversarial)
+        self.assertTrue(any("unsupported change effect" in error for error in errors))
+        result = resolve_model(contract, adversarial["scenarios"][0], adversarial["evaluatedAt"])
+        self.assertEqual(result["decisionCode"], "invalid-contract-input")
+
+    def test_timestamp_offsets_are_compared_as_instants(self):
+        contract = json.loads(CONTRACT.read_text())
+        scenarios = json.loads(SCENARIOS.read_text())
+        scenario = copy.deepcopy(next(item for item in scenarios["scenarios"] if item["id"] == "valid-scoped-exception"))
+        contract["trustedExceptions"][0]["expiresAt"] = "2026-11-29T14:00:00+02:00"
+        contract["trustedApprovals"][0]["expiresAt"] = "2026-11-29T14:00:00+02:00"
+        result = resolve_model(contract, scenario, scenarios["evaluatedAt"])
+        self.assertEqual(result["decisionCode"], "invalid-exception")
+        contract["trustedExceptions"][0]["expiresAt"] = "2026-11-29T15:00:00+02:00"
+        contract["trustedApprovals"][0]["expiresAt"] = "2026-11-29T15:00:00+02:00"
+        result = resolve_model(contract, scenario, scenarios["evaluatedAt"])
+        self.assertEqual(result["decisionCode"], "allow-valid-exception")
 
     def test_resolver_does_not_mutate_contract_inputs(self):
         before = hashlib.sha256(CONTRACT.read_bytes()).hexdigest()

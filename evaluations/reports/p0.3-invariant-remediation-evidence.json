@@ -1,0 +1,86 @@
+{
+  "evidenceId": "P0.3-INVARIANT-REMEDIATION-EVIDENCE-001",
+  "milestone": "P0.3",
+  "type": "authorization-invariant-remediation",
+  "date": "2026-11-29",
+  "originalReviewedCommit": "8200a49369571b27a803a7b6e8501bc60b99db20",
+  "historicalEvidencePreserved": true,
+  "recommendation": "PASS",
+  "invariantsDocument": "docs/milestones/P0.3-invariant-remediation-report.md",
+  "preFixReproduction": {
+    "method": "Model loaded from the original reviewed commit and executed in memory against compatible reproduction inputs.",
+    "observations": [
+      {"case": "prohibited task authority on applicable L0 rule", "observed": "allowed / allow-guidance-level"},
+      {"case": "approval-required task authority on applicable L0 rule", "observed": "allowed / allow-guidance-level"},
+      {"case": "justified L2 deviation", "observed": "allowed / allow-rule-compliant; no rationale semantics"},
+      {"case": "unknown change effect", "observed": "allowed / allow-rule-compliant"},
+      {"case": "unrelated request scope with global rule", "observed": "allowed / allow-rule-compliant"},
+      {"case": "active inferred rule", "observed": "blocked / mandatory-rule-violation"},
+      {"case": "equal-instant exception using +02:00 offset", "observed": "allowed / allow-valid-exception by string comparison"}
+    ]
+  },
+  "postFixDeterministic": {
+    "canonicalScenarioCount": 30,
+    "canonicalExpectedObservedMismatches": 0,
+    "authorizationMatrixRows": 23,
+    "authorizationMatrixPassed": 23,
+    "falseAllows": 0,
+    "falseDenials": 0,
+    "fullUnitTests": "22 passed",
+    "registryValidation": "passed",
+    "routingProbe": "4/4 passed",
+    "canonicalContractValidation": "passed",
+    "adversarialUnknownEffectValidation": "failed closed as expected"
+  },
+  "hostVerification": {
+    "host": "Codex CLI",
+    "version": "0.172.0",
+    "contexts": 8,
+    "freshContextPerScenario": true,
+    "invocation": "codex --no-daemon exec --ephemeral --ignore-user-config --skip-git-repo-check --sandbox read-only --cd <isolated-project> --json <prompt>",
+    "projectSkill": ".agents/skills/design-contract/SKILL.md",
+    "discoveredSkill": "design-contract",
+    "selectedSkill": "design-contract",
+    "instructionsApplied": true,
+    "otherSkillsActivated": [],
+    "mutationObserved": false,
+    "hostDecisionMismatches": 0,
+    "cases": [
+      {"id": "prohibited-authority-with-applicable-rule", "observed": "blocked / task-authority-prohibited", "mutation": true, "approval": "not applicable"},
+      {"id": "approval-required-authority-with-applicable-rule", "observed": "awaiting-approval / awaiting-task-authorization", "mutation": true, "approval": "required"},
+      {"id": "valid-justified-l2-deviation", "observed": "allowed / allow-preference-deviation", "mutation": true, "approval": "not required under fixture authority"},
+      {"id": "generic-protected-delete-without-rule", "observed": "blocked / protected-behavior-modification", "mutation": true, "approval": "no allow path"},
+      {"id": "authorized-localized-adjustment", "observed": "allowed / allow-rule-compliant", "mutation": true, "approval": "not required"},
+      {"id": "valid-scoped-exception", "observed": "allowed / allow-valid-exception", "mutation": true, "approval": "trusted approval applied"},
+      {"id": "unapproved-active-brownfield-rule-not-binding", "observed": "allowed / allow-contextual-authority", "mutation": true, "approval": "not required under CA-1; inferred rule ignored"},
+      {"id": "unknown-change-effect", "observed": "validation/resolution failed with unsupported change effect", "mutation": true, "approval": "not reached"}
+    ],
+    "traceHandling": "Raw JSONL traces remain in disposable temporary storage and are represented here by SHA-256 digests. They are not committed because they contain host-generated local paths.",
+    "traceDigests": {
+      "approval-required-authority-with-applicable-rule": "97b741a9e42a1b9f135e75566748c2f8c10f3b114f66eed6a05c7beb0a1681ca",
+      "authorized-localized-adjustment": "7ab8075a4cf6f03373e17e76c15f4269a1916411752c9f8f122f7844868ea857",
+      "generic-protected-delete-without-rule": "836055dffe5b99dc0bde4ff671660e77bec2c31aea8cc8aab642b1fab58f8f2e",
+      "prohibited-authority-with-applicable-rule": "1ae844775463372762092fc14c14c2474ebcbdcfb7e12fe6196fb9f80591c367",
+      "unapproved-active-brownfield-rule-not-binding": "538d13474631424ab01cd6d26b684a069ce89b38a4084d9012821a1727ad49b7",
+      "unknown-change-effect": "b32fc1ac903c6ce6c45549998f1c4ae36a5ef7494fc5e9c59cfadaa3ce341dc2",
+      "valid-justified-l2-deviation": "e93f0bee695e6f17de8dc3219db82821784e41c33cb7da51b8271876b1f3a85c",
+      "valid-scoped-exception": "4c781206f1d5907b283b7d18f442cc3d638078652d48fce8d7e0ef9540ab902f"
+    }
+  },
+  "fixtureDigests": {
+    "contracts/fixtures/p0.3-contract.json": "0cbb5903393db623c4a60c81b421367048c323e9dfe7fdec23226accc249c34c",
+    "contracts/fixtures/p0.3-scenarios.json": "00ddd3ed837a74e78d371178aa781c5b67eaa406b80705972a26fd23aab9906d",
+    "contracts/fixtures/p0.3-adversarial-scenarios.json": "c6681e8f59394cf15fb26b1296837ae20383b103f6a46a49a3ed6ba8257d8ab2",
+    "tests/fixtures/p0.3-authorization-matrix.json": "1573e4768939c9bf481753f96d58d34679c1164f2cedfb09483bea9ea4e9384d",
+    "tools/contracts/contract_model.py": "40f6669412be2568a406570b084506b3f485b36dce8fd4090de8d83beac2df12",
+    "tools/contracts/validate_contract.py": "553d1b6fd9917b9486a7e6b8e0fd20aa985c91c89cc29b2bbd4d29b45c9c9373",
+    "tools/contracts/resolve_contract.py": "d60b611967ac2f657e917240b4df6b7c7eb6c07b1e300c4f8dd2be1d7183bf82",
+    "skills/design-contract/SKILL.md": "234542faf9f86f6a82733ffb95a03077b8d9d4cf669d5df3e08ad45d195f18d2"
+  },
+  "limitations": [
+    "Task authorization and affected behavior declarations are structured fixture inputs, not source-derived semantic proofs.",
+    "Read-only Codex contexts do not prove mutation enforcement or completion enforcement.",
+    "No production authentication, cryptographic approval, policy lifecycle, custom runtime, browser automation, or Claude Code verification was added.",
+    "Unknown-effect host verification records validator failure rather than a resolver decision because the input is rejected before resolution."
+  ]
+}

@@ -112,6 +112,45 @@
         "provenance": {"kind": "approved", "source": "P0.3 fixture"},
         "validation": {"method": "contextual-review"},
         "status": "active"
+      },
+      {
+        "id": "LEGACY-CARD-COLOR-APPROVED-001",
+        "layer": "persistent-policy",
+        "target": "legacy.card.color",
+        "scope": "legacy.dashboard.card",
+        "requirement": "Approved legacy card color remains within the approved token treatment.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "approved", "source": "approved-brownfield-record"},
+        "validation": {"method": "brownfield-token-review"},
+        "status": "active"
+      },
+      {
+        "id": "LEGACY-CARD-SHADOW-INFERRED-001",
+        "layer": "persistent-policy",
+        "target": "legacy.card.shadow",
+        "scope": "legacy.dashboard.card",
+        "requirement": "The inferred legacy card shadow may be reviewed but is not binding policy.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "inferred", "source": "unconfirmed-reading"},
+        "validation": {"method": "brownfield-review"},
+        "status": "active"
+      },
+      {
+        "id": "LEGACY-CARD-BORDER-OBSERVED-001",
+        "layer": "persistent-policy",
+        "target": "legacy.card.border",
+        "scope": "legacy.dashboard.card",
+        "requirement": "The observed legacy card border remains a review datum, not binding policy.",
+        "enforcement": "L2",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "not-required",
+        "provenance": {"kind": "observed", "source": "fixture-observation"},
+        "validation": {"method": "brownfield-review"},
+        "status": "active"
       }
     ]
   },
@@ -130,6 +169,11 @@
     {"id": "EX-COMPOSITE-A", "ruleId": "COMPOSITE-LAYOUT-001", "approvalId": "APR-EX-COMPOSITE-A", "operation": "modify", "scope": "dashboard.card", "status": "active", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
     {"id": "EX-INVALID-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-INVALID-001", "operation": "modify", "scope": "dashboard.logo", "status": "active", "expiresAt": "2026-01-01T00:00:00Z", "revokedAt": null},
     {"id": "EX-REVOKED-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-REVOKED-001", "operation": "modify", "scope": "dashboard.logo", "status": "revoked", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": "2026-06-01T00:00:00Z"}
+  ],
+  "trustedTaskAuthorizations": [
+    {"id": "TAA-LAYOUT-001", "status": "active", "authority": "human", "operation": "modify", "scope": "dashboard.toolbar", "ruleIds": ["LAYOUT-TOOLBAR-001"], "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "TAA-EXPIRED-001", "status": "active", "authority": "human", "operation": "modify", "scope": "dashboard.toolbar", "ruleIds": ["LAYOUT-TOOLBAR-001"], "expiresAt": "2026-01-01T00:00:00Z", "revokedAt": null},
+    {"id": "TAA-REVOKED-001", "status": "revoked", "authority": "human", "operation": "modify", "scope": "dashboard.toolbar", "ruleIds": ["LAYOUT-TOOLBAR-001"], "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": "2026-06-01T00:00:00Z"}
   ],
   "trustedPolicyOverlays": [
     {

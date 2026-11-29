@@ -19,5 +19,14 @@
   "contextual-authority-prohibited": {"status": "blocked", "decisionCode": "contextual-authority-prohibited"},
   "unrelated-protected-behavior-no-rule": {"status": "allowed", "decisionCode": "allow-contextual-authority"},
   "l0-guidance-resolution": {"status": "allowed", "decisionCode": "allow-guidance-level"},
-  "l1-guidance-resolution": {"status": "allowed", "decisionCode": "allow-guidance-level"}
+  "l1-guidance-resolution": {"status": "allowed", "decisionCode": "allow-guidance-level"},
+  "prohibited-authority-with-applicable-rule": {"status": "blocked", "decisionCode": "task-authority-prohibited"},
+  "approval-required-authority-with-applicable-rule": {"status": "awaiting-approval", "decisionCode": "awaiting-task-authorization"},
+  "approved-task-authorization-with-applicable-rule": {"status": "allowed", "decisionCode": "allow-rule-compliant"},
+  "valid-justified-l2-deviation": {"status": "allowed", "decisionCode": "allow-preference-deviation"},
+  "unauthorized-l2-deviation": {"status": "blocked", "decisionCode": "preferred-deviation-unauthorized"},
+  "generic-protected-delete-without-rule": {"status": "blocked", "decisionCode": "protected-behavior-modification"},
+  "approved-brownfield-rule-binds": {"status": "blocked", "decisionCode": "mandatory-rule-violation"},
+  "unapproved-active-brownfield-rule-not-binding": {"status": "allowed", "decisionCode": "allow-contextual-authority"},
+  "read-only-inspection-with-prohibited-authority": {"status": "allowed", "decisionCode": "allow-read-only-inspection"}
 }
