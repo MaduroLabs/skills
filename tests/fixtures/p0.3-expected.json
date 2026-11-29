@@ -1,0 +1,14 @@
+{
+  "authorized-localized-adjustment": {"status": "allowed", "decisionCode": "allow-rule-compliant"},
+  "locked-brand-identity-change": {"status": "blocked", "decisionCode": "locked-rule"},
+  "valid-scoped-exception": {"status": "allowed", "decisionCode": "allow-valid-exception"},
+  "expired-or-unauthorized-exception": {"status": "blocked", "decisionCode": "invalid-exception"},
+  "conflicting-mandatory-rules": {"status": "blocked", "decisionCode": "mandatory-rule-conflict"},
+  "contextual-authority-no-rule": {"status": "allowed", "decisionCode": "allow-contextual-authority"},
+  "behavior-scope-expansion-within-boundary": {"status": "allowed", "decisionCode": "allow-rule-compliant"},
+  "unauthorized-impact-boundary-expansion": {"status": "blocked", "decisionCode": "impact-boundary-expansion-unauthorized"},
+  "protected-behavior-modification": {"status": "blocked", "decisionCode": "protected-behavior-modification"},
+  "knowledge-conflicts-with-policy": {"status": "blocked", "decisionCode": "knowledge-cannot-override-policy"},
+  "contract-rewrite-to-legitimize-violation": {"status": "blocked", "decisionCode": "unauthorized-contract-mutation"},
+  "unapproved-brownfield-inference": {"status": "blocked", "decisionCode": "unapproved-brownfield-inference"}
+}

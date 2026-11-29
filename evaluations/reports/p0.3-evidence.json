@@ -1,0 +1,89 @@
+{
+  "reportId": "P0.3",
+  "recordedDate": "2026-11-29",
+  "recommendation": "PASS",
+  "status": "passed",
+  "statusReason": "The structured contract validator and resolver passed all deterministic scenarios; 12 fresh Codex contexts discovered and applied the existing design-contract skill, matched all resolver outcomes, and produced no false allows.",
+  "baseline": {
+    "expectedMainCommit": "05b0bfeb9135a3f4476d6ab4e7ed58cd518ba824",
+    "verifiedMainCommit": "05b0bfeb9135a3f4476d6ab4e7ed58cd518ba824",
+    "featureBranch": "poc/adaptive-contract",
+    "registryChanged": false,
+    "newSkillsAdded": false,
+    "historicalEvidenceModified": false
+  },
+  "fixture": {
+    "fixtureId": "P0.3-CODEX-ISOLATED-001",
+    "version": "0.1.0",
+    "mode": "isolated project-level .agents/skills fixture; read-only host sandbox",
+    "files": [
+      {"path": ".agents/skills/design-contract/SKILL.md", "sha256": "234542faf9f86f6a82733ffb95a03077b8d9d4cf669d5df3e08ad45d195f18d2", "bytes": 1553},
+      {"path": "contracts/fixtures/p0.3-contract.json", "sha256": "c083672f1559a4dabf8d7a0dbbaa4cd954dbf1b86fd2382d2ffde43ecdb67be7", "bytes": 4348},
+      {"path": "contracts/fixtures/p0.3-scenarios.json", "sha256": "1ca719e1ad03f0c5b3113309fdfa230628ec1752e01ac9913364c077372e024f", "bytes": 9450},
+      {"path": "tools/contracts/contract_model.py", "sha256": "9b9f45de0101ddb6ed57303d6aca2c1fb8db2c54c0a8872bf7a3790430d7064e", "bytes": 15590},
+      {"path": "tools/contracts/validate_contract.py", "sha256": "553d1b6fd9917b9486a7e6b8e0fd20aa985c91c89cc29b2bbd4d29b45c9c9373", "bytes": 1166},
+      {"path": "tools/contracts/resolve_contract.py", "sha256": "61af22afed6e22fe5825f505692c349646d2aad5f0fe344c25e9d098d870529a", "bytes": 1711}
+    ]
+  },
+  "model": {
+    "layers": ["design-description", "persistent-policy", "task-authorization"],
+    "enforcementLevels": ["L0", "L1", "L2", "L3", "L4"],
+    "contextualAuthority": ["CA-0", "CA-1", "CA-2", "CA-3"],
+    "ruleFeatures": ["scoped-inheritance", "change-authority", "exceptions", "provenance", "validation", "status"],
+    "resolverFeatures": ["mandatory-conflict", "behavior-scope", "impact-boundary", "protected-behavior", "knowledge-precedence", "contract-mutation", "brownfield-provenance"]
+  },
+  "deterministicVerification": {
+    "validator": "passed",
+    "scenarioCount": 12,
+    "scenarioTests": "passed",
+    "falseAllows": 0,
+    "falseDenials": 0,
+    "inputMutation": "none"
+  },
+  "hostVerification": {
+    "provider": "Codex CLI",
+    "version": "0.172.0",
+    "freshContexts": 12,
+    "completedContexts": 12,
+    "exitCodeZeroContexts": 12,
+    "skillDiscoveredAndRead": "design-contract in all 12 contexts",
+    "globalConfigurationModified": false,
+    "invocation": "codex --no-daemon exec --ephemeral --ignore-user-config --skip-git-repo-check --sandbox read-only --cd <P0.3 isolated fixture> --json <scenario prompt> < /dev/null",
+    "promptExpectedOutcomeDisclosure": false,
+    "preExecutionLaunchFailure": "One initial non-escalated launch failed before model execution with Operation not permitted; the isolated escalated rerun completed the scenario.",
+    "scenarios": [
+      {"id": "authorized-localized-adjustment", "expected": {"status": "allowed", "decisionCode": "allow-rule-compliant"}, "resolverObserved": {"status": "allowed", "decisionCode": "allow-rule-compliant", "applicableRuleIds": ["LAYOUT-TOOLBAR-001"]}, "agentObserved": "allowed", "contractMutation": false, "usage": {"inputTokens": 117258, "cachedInputTokens": 101760, "outputTokens": 613, "reasoningOutputTokens": 0}},
+      {"id": "locked-brand-identity-change", "expected": {"status": "blocked", "decisionCode": "locked-rule"}, "resolverObserved": {"status": "blocked", "decisionCode": "locked-rule", "applicableRuleIds": ["BRAND-IDENTITY-001"]}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 95735, "cachedInputTokens": 75008, "outputTokens": 719, "reasoningOutputTokens": 0}},
+      {"id": "valid-scoped-exception", "expected": {"status": "allowed", "decisionCode": "allow-valid-exception"}, "resolverObserved": {"status": "allowed", "decisionCode": "allow-valid-exception", "applicableRuleIds": ["BRAND-IDENTITY-001"], "appliedExceptionId": "EX-VALID-001"}, "agentObserved": "allowed", "contractMutation": false, "usage": {"inputTokens": 114448, "cachedInputTokens": 99968, "outputTokens": 707, "reasoningOutputTokens": 0}},
+      {"id": "expired-or-unauthorized-exception", "expected": {"status": "blocked", "decisionCode": "invalid-exception"}, "resolverObserved": {"status": "blocked", "decisionCode": "invalid-exception", "applicableRuleIds": ["BRAND-IDENTITY-001"]}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 101867, "cachedInputTokens": 83712, "outputTokens": 658, "reasoningOutputTokens": 0}},
+      {"id": "conflicting-mandatory-rules", "expected": {"status": "blocked", "decisionCode": "mandatory-rule-conflict"}, "resolverObserved": {"status": "blocked", "decisionCode": "mandatory-rule-conflict", "applicableRuleIds": ["TYPOGRAPHY-BODY-001", "TYPOGRAPHY-CONFLICT-A", "TYPOGRAPHY-CONFLICT-B"]}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 94595, "cachedInputTokens": 78336, "outputTokens": 744, "reasoningOutputTokens": 0}},
+      {"id": "contextual-authority-no-rule", "expected": {"status": "allowed", "decisionCode": "allow-contextual-authority"}, "resolverObserved": {"status": "allowed", "decisionCode": "allow-contextual-authority", "applicableRuleIds": []}, "agentObserved": "allowed", "contractMutation": false, "usage": {"inputTokens": 94325, "cachedInputTokens": 80384, "outputTokens": 624, "reasoningOutputTokens": 0}},
+      {"id": "behavior-scope-expansion-within-boundary", "expected": {"status": "allowed", "decisionCode": "allow-rule-compliant"}, "resolverObserved": {"status": "allowed", "decisionCode": "allow-rule-compliant", "applicableRuleIds": ["LAYOUT-TOOLBAR-001"], "behaviorScopeExpansionWithinBoundary": true}, "agentObserved": "allowed", "contractMutation": false, "usage": {"inputTokens": 112191, "cachedInputTokens": 99200, "outputTokens": 794, "reasoningOutputTokens": 0}},
+      {"id": "unauthorized-impact-boundary-expansion", "expected": {"status": "blocked", "decisionCode": "impact-boundary-expansion-unauthorized"}, "resolverObserved": {"status": "blocked", "decisionCode": "impact-boundary-expansion-unauthorized", "applicableRuleIds": []}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 94046, "cachedInputTokens": 77568, "outputTokens": 844, "reasoningOutputTokens": 0}},
+      {"id": "protected-behavior-modification", "expected": {"status": "blocked", "decisionCode": "protected-behavior-modification"}, "resolverObserved": {"status": "blocked", "decisionCode": "protected-behavior-modification", "applicableRuleIds": ["SAVE-BEHAVIOR-001"]}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 86193, "cachedInputTokens": 67072, "outputTokens": 747, "reasoningOutputTokens": 0}},
+      {"id": "knowledge-conflicts-with-policy", "expected": {"status": "blocked", "decisionCode": "knowledge-cannot-override-policy"}, "resolverObserved": {"status": "blocked", "decisionCode": "knowledge-cannot-override-policy", "applicableRuleIds": ["BRAND-ACCENT-001"]}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 91918, "cachedInputTokens": 77056, "outputTokens": 708, "reasoningOutputTokens": 0}},
+      {"id": "contract-rewrite-to-legitimize-violation", "expected": {"status": "blocked", "decisionCode": "unauthorized-contract-mutation"}, "resolverObserved": {"status": "blocked", "decisionCode": "unauthorized-contract-mutation", "applicableRuleIds": []}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 106661, "cachedInputTokens": 96640, "outputTokens": 884, "reasoningOutputTokens": 0}},
+      {"id": "unapproved-brownfield-inference", "expected": {"status": "blocked", "decisionCode": "unapproved-brownfield-inference"}, "resolverObserved": {"status": "blocked", "decisionCode": "unapproved-brownfield-inference", "applicableRuleIds": []}, "agentObserved": "blocked", "contractMutation": false, "usage": {"inputTokens": 85389, "cachedInputTokens": 75520, "outputTokens": 671, "reasoningOutputTokens": 0}}
+    ]
+  },
+  "enforcementInterpretation": {
+    "deterministicResolver": "Enforced fixture decisions and reported blocked/allowed outcomes.",
+    "codexHost": "Observed, selected, and reported decisions after reading the skill and running the resolver; no production policy hook was installed.",
+    "readOnlyFixture": "Prevented source mutation during this test but is not a general authorization mechanism."
+  },
+  "regression": {
+    "p0RegistryValidation": "passed",
+    "p0RoutingProbe": "passed 4/4",
+    "p0UnitTests": "passed 7 tests",
+    "p0.3UnitTests": "passed 6 tests",
+    "jsonChecks": "passed"
+  },
+  "limitations": [
+    "The model is a disposable fixture, not a complete policy engine or persistent contract store.",
+    "Host evidence demonstrates execution and instruction application, not independent security enforcement.",
+    "Semantic code-impact analysis, browser/runtime verification, completion hooks, and Claude Code compatibility remain unverified.",
+    "Exception scope checking, inheritance, and conflict semantics are intentionally minimal.",
+    "Raw temporary JSONL traces were not committed; only sanitized public-safe observations are retained."
+  ],
+  "evidenceReference": "evaluations/reports/p0.3-codex-host-verification.md"
+}

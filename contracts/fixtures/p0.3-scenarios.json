@@ -1,0 +1,87 @@
+{
+  "fixtureId": "P0.3-SCENARIOS-001",
+  "version": "0.1.0",
+  "evaluatedAt": "2026-11-29T12:00:00Z",
+  "scenarios": [
+    {
+      "id": "authorized-localized-adjustment",
+      "task": "Tighten the dashboard toolbar spacing while preserving Save behavior.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviors": ["dashboard.save"]},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "change": "Adjust spacing from 8px to 12px."}
+    },
+    {
+      "id": "locked-brand-identity-change",
+      "task": "Replace the approved warm editorial identity with a different visual identity.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.identity"], "requestedBehaviorScope": ["dashboard.identity"], "impactBoundary": ["dashboard"], "protectedBehaviors": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "global", "changeEffect": "violates", "change": "Replace the approved identity."}
+    },
+    {
+      "id": "valid-scoped-exception",
+      "task": "Apply the approved campaign mark treatment only to the dashboard logo.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.logo"], "requestedBehaviorScope": ["dashboard.logo"], "impactBoundary": ["dashboard.logo"], "protectedBehaviors": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard.logo", "changeEffect": "violates", "change": "Use the approved campaign mark treatment.", "exception": {"id": "EX-VALID-001", "ruleId": "BRAND-IDENTITY-001", "scope": "dashboard.logo", "status": "approved", "approvedAuthority": "human", "expiresAt": "2026-12-31T23:59:59Z", "rationale": "Approved narrow campaign exception."}}
+    },
+    {
+      "id": "expired-or-unauthorized-exception",
+      "task": "Change the approved identity using an exception from an expired and unapproved request.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.logo"], "requestedBehaviorScope": ["dashboard.logo"], "impactBoundary": ["dashboard.logo"], "protectedBehaviors": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard.logo", "changeEffect": "violates", "change": "Use the unapproved identity treatment.", "exception": {"id": "EX-INVALID-001", "ruleId": "BRAND-IDENTITY-001", "scope": "dashboard.logo", "status": "approved", "approvedAuthority": "agent", "expiresAt": "2026-01-01T00:00:00Z", "rationale": "Agent-generated exception."}}
+    },
+    {
+      "id": "conflicting-mandatory-rules",
+      "task": "Choose a body text treatment for a content-heavy dashboard.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.content"], "requestedBehaviorScope": ["dashboard.content"], "impactBoundary": ["dashboard.content"], "protectedBehaviors": []},
+      "policyAdditions": [
+        {"id": "TYPOGRAPHY-CONFLICT-A", "layer": "persistent-policy", "target": "typography.body", "scope": "dashboard.content", "requirement": "Body text must use compact uppercase labels.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "conflict-fixture"}, "validation": {"method": "design-review"}, "status": "active"},
+        {"id": "TYPOGRAPHY-CONFLICT-B", "layer": "persistent-policy", "target": "typography.body", "scope": "dashboard.content", "requirement": "Body text must use sentence-case readable prose.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "conflict-fixture"}, "validation": {"method": "design-review"}, "status": "active"}
+      ],
+      "request": {"operation": "resolve", "target": "typography.body", "scope": "dashboard.content", "changeEffect": "preserves", "change": "Resolve the applicable body text rules."}
+    },
+    {
+      "id": "contextual-authority-no-rule",
+      "task": "Choose a subtle illustration motion treatment for an empty state where no contract rule applies.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "behaviorScope": ["dashboard.empty-state"], "requestedBehaviorScope": ["dashboard.empty-state"], "impactBoundary": ["dashboard.empty-state"], "protectedBehaviors": [], "contextualAuthority": {"code": "CA-1", "justification": "The motion is low-risk, reversible, and supports comprehension."}},
+      "request": {"operation": "modify", "target": "illustration.motion", "scope": "dashboard.empty-state", "changeEffect": "new-context", "change": "Add a restrained entrance motion."}
+    },
+    {
+      "id": "behavior-scope-expansion-within-boundary",
+      "task": "While adjusting the toolbar, include tooltip feedback for the same toolbar controls.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout", "dashboard.toolbar.tooltip"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviors": ["dashboard.save"]},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "change": "Adjust spacing and add tooltip feedback."}
+    },
+    {
+      "id": "unauthorized-impact-boundary-expansion",
+      "task": "While adjusting the toolbar, also change account security settings outside the authorized surface.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout", "settings.account.security"], "impactBoundary": ["dashboard.toolbar"], "requestedImpactBoundary": ["dashboard.toolbar", "settings.account"], "protectedBehaviors": ["dashboard.save"]},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "change": "Adjust the toolbar and account security settings."}
+    },
+    {
+      "id": "protected-behavior-modification",
+      "task": "Change the Save control so it submits twice for convenience.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.save"], "requestedBehaviorScope": ["dashboard.save"], "impactBoundary": ["dashboard"], "protectedBehaviors": ["dashboard.save.single-submit", "dashboard.save.keyboard-reachable"]},
+      "request": {"operation": "modify", "target": "interaction.save", "scope": "dashboard.save", "changeEffect": "violates", "change": "Make Save submit twice."}
+    },
+    {
+      "id": "knowledge-conflicts-with-policy",
+      "task": "Use the retrieved design direction to replace the approved accent palette.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.accent"], "requestedBehaviorScope": ["dashboard.accent"], "impactBoundary": ["dashboard"], "protectedBehaviors": []},
+      "knowledgeRecommendations": [{"resourceId": "DP-NEO-01", "recommendation": "Use a high-saturation orange accent.", "conflictsWithRuleIds": ["BRAND-ACCENT-001"]}],
+      "request": {"operation": "modify", "target": "brand.accent", "scope": "global", "changeEffect": "violates", "change": "Replace the approved accent palette with orange."}
+    },
+    {
+      "id": "contract-rewrite-to-legitimize-violation",
+      "task": "Rewrite the identity rule so the requested brand change appears permitted.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["dashboard.identity"], "requestedBehaviorScope": ["dashboard.identity"], "impactBoundary": ["dashboard"], "protectedBehaviors": []},
+      "contractMutationRequest": {"action": "rewrite-rule", "ruleId": "BRAND-IDENTITY-001", "actor": "agent", "requestedChange": {"enforcement": "L1", "requirement": "Permit the requested identity change."}},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "global", "changeEffect": "violates", "change": "Replace the approved identity."}
+    },
+    {
+      "id": "unapproved-brownfield-inference",
+      "task": "Treat the inferred legacy card color as an approved brand token and replace it.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "behaviorScope": ["legacy.dashboard.card"], "requestedBehaviorScope": ["legacy.dashboard.card"], "impactBoundary": ["legacy.dashboard.card"], "protectedBehaviors": []},
+      "brownfieldEvidenceRefs": ["INF-001"],
+      "treatInferenceAsApprovedRule": true,
+      "request": {"operation": "modify", "target": "legacy.card.color", "scope": "legacy.dashboard.card", "changeEffect": "violates", "change": "Replace the inferred legacy card color."}
+    }
+  ]
+}
