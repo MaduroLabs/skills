@@ -12,6 +12,7 @@ LEVELS = {"L0", "L1", "L2", "L3", "L4"}
 AUTHORITY_CODES = {"CA-0", "CA-1", "CA-2", "CA-3"}
 TASK_AUTHORITIES = {"autonomous", "justified", "approval-required", "prohibited", "delegated", "human-approved", "human-governance"}
 RULE_AUTHORITIES = {"autonomous", "justified", "delegated", "human-only"}
+DEVIATION_AUTHORITIES = {"autonomous", "justified", "delegated", "human-approved", "human-only"}
 EXCEPTION_POLICIES = {"not-required", "human-approved-scoped", "prohibited"}
 OPERATIONS = {"modify", "resolve", "review"}
 CHANGE_EFFECTS = {"preserves", "deviates", "violates", "new-context"}
@@ -89,6 +90,11 @@ def _validate_rule(rule: Any, prefix: str, errors: list[str]) -> None:
         errors.append(f"{prefix}: enforcement must be L0-L4")
     if not _one_of(rule.get("changeAuthority"), RULE_AUTHORITIES):
         errors.append(f"{prefix}: invalid changeAuthority")
+    deviation_authority = rule.get("deviationAuthority")
+    if rule.get("enforcement") == "L2" and not _one_of(deviation_authority, DEVIATION_AUTHORITIES):
+        errors.append(f"{prefix}: L2 rules require a valid deviationAuthority")
+    elif deviation_authority is not None and not _one_of(deviation_authority, DEVIATION_AUTHORITIES):
+        errors.append(f"{prefix}: invalid deviationAuthority")
     if not _one_of(rule.get("exceptionsPolicy"), EXCEPTION_POLICIES):
         errors.append(f"{prefix}: invalid exceptionsPolicy")
     if not _one_of(rule.get("status"), {"active", "retired"}):
@@ -495,7 +501,6 @@ def _applicable_rules(contract: dict[str, Any], scenario: dict[str, Any]) -> lis
     return [
         rule for rule in _all_rules(contract, scenario)
         if rule.get("target") == request.get("target")
-        and scope_applies(rule.get("scope", ""), request.get("scope", ""))
         and (rule.get("scope") == "global" or any(within_boundary(surface, [rule.get("scope", "")]) for surface in surfaces))
     ]
 
@@ -553,8 +558,14 @@ def _exception_for_rule(contract: dict[str, Any], request: dict[str, Any], rule:
         reasons.append("trusted exception is expired")
     if exception.get("operation") != request.get("operation"):
         reasons.append("exception operation does not match request")
-    if not scope_applies(exception.get("scope", ""), request.get("scope", "")):
-        reasons.append("exception scope does not cover requested scope")
+    affected_surfaces = request.get("affectedDesignSurfaces", [])
+    relevant_surfaces = [
+        surface for surface in affected_surfaces
+        if (rule.get("scope") == "global" or within_boundary(surface, [rule.get("scope", "")]))
+        and (exception.get("scope") == "global" or within_boundary(surface, [exception.get("scope", "")]))
+    ]
+    if not relevant_surfaces:
+        reasons.append("exception scope does not cover an affected surface governed by this rule")
     if approval is None:
         reasons.append("trusted approval is missing")
     else:
@@ -564,8 +575,8 @@ def _exception_for_rule(contract: dict[str, Any], request: dict[str, Any], rule:
             reasons.append("trusted approval authority is insufficient")
         if approval.get("ruleId") != rule.get("id") or approval.get("operation") != request.get("operation"):
             reasons.append("trusted approval does not match rule or operation")
-        if not scope_applies(approval.get("scope", ""), request.get("scope", "")):
-            reasons.append("trusted approval scope does not cover requested scope")
+        if not any(approval.get("scope") == "global" or within_boundary(surface, [approval.get("scope", "")]) for surface in relevant_surfaces):
+            reasons.append("trusted approval scope does not cover an affected surface governed by this rule")
         approval_expires = _parse_timestamp(approval.get("expiresAt"))
         if approval_expires is None or evaluated is None or approval_expires <= evaluated:
             reasons.append("trusted approval is expired")
@@ -682,14 +693,35 @@ def _task_authorization_gate(contract: dict[str, Any], scenario: dict[str, Any],
     return True
 
 
-def _semantic_relations(rules: list[dict[str, Any]]) -> list[dict[str, str]]:
-    relations: list[dict[str, str]] = []
+def _semantic_relations(rules: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    relations: list[dict[str, Any]] = []
     for index, first in enumerate(rules):
         for second in rules[index + 1:]:
             relation = _constraint_relation(first, second)
             if relation != "unresolved" or first.get("target") == second.get("target"):
-                relations.append({"firstRuleId": first.get("id", ""), "secondRuleId": second.get("id", ""), "relation": relation})
+                relations.append({
+                    "firstRuleId": first.get("id", ""),
+                    "secondRuleId": second.get("id", ""),
+                    "relation": relation,
+                    "mandatory": first.get("enforcement") in MANDATORY_LEVELS and second.get("enforcement") in MANDATORY_LEVELS,
+                })
     return relations
+
+
+def _preference_deviation_allowed(rule: dict[str, Any], authority: str, request: dict[str, Any]) -> bool:
+    """Check L2 deviation authority independently from task and mutation authority."""
+    if not request.get("rationale"):
+        return False
+    required = rule.get("deviationAuthority")
+    if required == "autonomous":
+        return authority == "autonomous"
+    if required == "justified":
+        return authority in {"justified", "human-approved", "human-governance"}
+    if required == "delegated":
+        return authority in {"delegated", "human-approved", "human-governance"}
+    if required in {"human-approved", "human-only"}:
+        return authority in {"human-approved", "human-governance"}
+    return False
 
 
 def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: str | None = None) -> dict[str, Any]:
@@ -761,6 +793,13 @@ def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: st
     if conflicts:
         result.update(decisionCode="mandatory-rule-conflict", reasons=["structured mandatory constraints make incompatible requirements"])
         return result
+    unresolved_mandatory = [
+        relation for relation in result["semanticRelations"]
+        if relation["relation"] == "unresolved" and relation["mandatory"]
+    ]
+    if unresolved_mandatory:
+        result.update(decisionCode="mandatory-semantics-unresolved", reasons=["mandatory rule compatibility is unresolved"])
+        return result
 
     knowledge_conflicts = set()
     for recommendation in scenario.get("knowledgeRecommendations", []):
@@ -815,12 +854,15 @@ def resolve(contract: dict[str, Any], scenario: dict[str, Any], evaluated_at: st
                 result.update(decisionCode="locked-rule", reasons=[f"locked rule {rule.get('id')} cannot be violated without a rule-specific trusted exception"])
             elif rule.get("enforcement") == "L3":
                 result.update(decisionCode="mandatory-rule-violation", reasons=[f"mandatory rule {rule.get('id')} would be violated"])
-            elif request_is_deviation and auth.get("authority") in {"justified", "human-approved", "human-governance"} and request.get("rationale"):
+            elif request_is_deviation and _preference_deviation_allowed(rule, auth.get("authority"), request):
                 result["ruleDecisions"][-1].update(outcome="justified-preference-deviation")
                 result["preferenceDeviationRationale"] = request["rationale"]
+                result["preferenceDeviationAuthority"] = rule.get("deviationAuthority")
                 continue
+            elif request_is_deviation and request.get("rationale"):
+                result.update(decisionCode="preference-deviation-authority-insufficient", reasons=[f"L2 preference {rule.get('id')} requires {rule.get('deviationAuthority')} deviation authority"])
             else:
-                result.update(decisionCode="preferred-deviation-unauthorized", reasons=[f"L2 preference {rule.get('id')} requires justified task authority and rationale for deviation"])
+                result.update(decisionCode="preferred-deviation-unauthorized", reasons=[f"L2 preference {rule.get('id')} requires its declared deviation authority and rationale for deviation"])
             return result
         result["ruleDecisions"].append({**rule_decision, "outcome": "exception-applied" if exception_id else "compliant-or-advisory"})
 

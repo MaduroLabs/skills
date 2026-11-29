@@ -55,9 +55,37 @@
         "requirement": "Toolbar spacing may be adjusted without changing protected behavior.",
         "enforcement": "L2",
         "changeAuthority": "delegated",
+        "deviationAuthority": "justified",
         "exceptionsPolicy": "not-required",
         "provenance": {"kind": "approved", "source": "P0.3 fixture"},
         "validation": {"method": "localized-review", "evidence": "task-scenarios"},
+        "status": "active"
+      },
+      {
+        "id": "CARD-CONTENT-MANDATORY-001",
+        "layer": "persistent-policy",
+        "target": "component.card.content",
+        "scope": "dashboard.card.content",
+        "requirement": "Card content structure must remain available on the affected child surface.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "approved", "source": "P0.3 scoped-applicability fixture"},
+        "validation": {"method": "surface-review"},
+        "status": "active"
+      },
+      {
+        "id": "CARD-SPACING-PREFERENCE-001",
+        "layer": "persistent-policy",
+        "target": "component.card.spacing",
+        "scope": "dashboard.card",
+        "requirement": "Card spacing is a preference that may be deviated with delegated authority.",
+        "enforcement": "L2",
+        "changeAuthority": "human-only",
+        "deviationAuthority": "delegated",
+        "exceptionsPolicy": "not-required",
+        "provenance": {"kind": "approved", "source": "P0.3 scoped-applicability fixture"},
+        "validation": {"method": "localized-review"},
         "status": "active"
       },
       {
@@ -147,6 +175,7 @@
         "requirement": "The observed legacy card border remains a review datum, not binding policy.",
         "enforcement": "L2",
         "changeAuthority": "delegated",
+        "deviationAuthority": "delegated",
         "exceptionsPolicy": "not-required",
         "provenance": {"kind": "observed", "source": "fixture-observation"},
         "validation": {"method": "brownfield-review"},
@@ -161,12 +190,14 @@
   "trustedApprovals": [
     {"id": "APR-EX-VALID-001", "status": "active", "authority": "human", "ruleId": "BRAND-IDENTITY-001", "operation": "modify", "scope": "dashboard.logo", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
     {"id": "APR-EX-COMPOSITE-A", "status": "active", "authority": "human", "ruleId": "COMPOSITE-LAYOUT-001", "operation": "modify", "scope": "dashboard.card", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "APR-EX-MULTI-HEADER-001", "status": "active", "authority": "human", "ruleId": "MULTI-SURFACE-HEADER-001", "operation": "modify", "scope": "dashboard.card.header", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
     {"id": "APR-EX-INVALID-001", "status": "active", "authority": "human", "ruleId": "BRAND-IDENTITY-001", "operation": "modify", "scope": "dashboard.logo", "expiresAt": "2026-01-01T00:00:00Z", "revokedAt": null},
     {"id": "APR-EX-REVOKED-001", "status": "revoked", "authority": "human", "ruleId": "BRAND-IDENTITY-001", "operation": "modify", "scope": "dashboard.logo", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": "2026-06-01T00:00:00Z"}
   ],
   "trustedExceptions": [
     {"id": "EX-VALID-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-VALID-001", "operation": "modify", "scope": "dashboard.logo", "status": "active", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
     {"id": "EX-COMPOSITE-A", "ruleId": "COMPOSITE-LAYOUT-001", "approvalId": "APR-EX-COMPOSITE-A", "operation": "modify", "scope": "dashboard.card", "status": "active", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "EX-MULTI-HEADER-001", "ruleId": "MULTI-SURFACE-HEADER-001", "approvalId": "APR-EX-MULTI-HEADER-001", "operation": "modify", "scope": "dashboard.card.header", "status": "active", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
     {"id": "EX-INVALID-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-INVALID-001", "operation": "modify", "scope": "dashboard.logo", "status": "active", "expiresAt": "2026-01-01T00:00:00Z", "revokedAt": null},
     {"id": "EX-REVOKED-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-REVOKED-001", "operation": "modify", "scope": "dashboard.logo", "status": "revoked", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": "2026-06-01T00:00:00Z"}
   ],
@@ -188,8 +219,24 @@
       "id": "POLICY-COMPOSITE-FIXTURE",
       "scenarioId": "cross-rule-exception-leakage",
       "rules": [
-        {"id": "COMPOSITE-LAYOUT-001", "layer": "persistent-policy", "target": "component.card", "scope": "dashboard.card", "requirement": "Card layout may be adjusted.", "enforcement": "L2", "changeAuthority": "delegated", "exceptionsPolicy": "not-required", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "localized-review"}, "status": "active"},
+        {"id": "COMPOSITE-LAYOUT-001", "layer": "persistent-policy", "target": "component.card", "scope": "dashboard.card", "requirement": "Card layout may be adjusted.", "enforcement": "L2", "changeAuthority": "delegated", "deviationAuthority": "delegated", "exceptionsPolicy": "not-required", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "localized-review"}, "status": "active"},
         {"id": "COMPOSITE-BEHAVIOR-001", "layer": "persistent-policy", "target": "component.card", "scope": "dashboard.card", "requirement": "Card activation behavior must be preserved.", "enforcement": "L4", "changeAuthority": "human-only", "exceptionsPolicy": "prohibited", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "interaction-regression"}, "status": "active"}
+      ]
+    },
+    {
+      "id": "POLICY-MULTI-SURFACE-FIXTURE",
+      "scenarioId": "multi-affected-surface-exception",
+      "rules": [
+        {"id": "MULTI-SURFACE-HEADER-001", "layer": "persistent-policy", "target": "component.multi", "scope": "dashboard.card.header", "requirement": "Header surface treatment must remain within the approved component contract.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "surface-review"}, "semanticConstraint": {"property": "component-state", "operator": "must-be", "value": "preserved"}, "status": "active"},
+        {"id": "MULTI-SURFACE-FOOTER-001", "layer": "persistent-policy", "target": "component.multi", "scope": "dashboard.card.footer", "requirement": "Footer surface treatment must remain within the approved component contract.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "surface-review"}, "semanticConstraint": {"property": "component-state", "operator": "must-be", "value": "preserved"}, "status": "active"}
+      ]
+    },
+    {
+      "id": "POLICY-UNRESOLVED-MANDATORY-FIXTURE",
+      "scenarioId": "unresolved-mandatory-semantics",
+      "rules": [
+        {"id": "UNRESOLVED-TITLE-A", "layer": "persistent-policy", "target": "typography.title", "scope": "dashboard.content.title", "requirement": "Title treatment follows the approved content hierarchy.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "semantic-fixture"}, "validation": {"method": "design-review"}, "status": "active"},
+        {"id": "UNRESOLVED-TITLE-B", "layer": "persistent-policy", "target": "typography.title", "scope": "dashboard.content.title", "requirement": "Title treatment remains distinct from body content.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "semantic-fixture"}, "validation": {"method": "design-review"}, "status": "active"}
       ]
     }
   ],

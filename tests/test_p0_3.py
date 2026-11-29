@@ -180,6 +180,40 @@ class P03AdaptiveContractTests(unittest.TestCase):
         scenarios = json.loads(SCENARIOS.read_text())
         result = resolve_model(contract, next(item for item in scenarios["scenarios"] if item["id"] == "conflicting-mandatory-rules"), scenarios["evaluatedAt"])
         self.assertEqual(result["conflictingRuleIds"], [])
+        self.assertEqual(result["decisionCode"], "mandatory-semantics-unresolved")
+        self.assertTrue(any(item["relation"] == "unresolved" and item["mandatory"] for item in result["semanticRelations"]))
+
+    def test_affected_surfaces_drive_child_rule_applicability(self):
+        parent = resolve("parent-scope-child-mandatory-rule")
+        self.assertIn("CARD-CONTENT-MANDATORY-001", parent["applicableRuleIds"])
+        self.assertEqual(parent["decisionCode"], "mandatory-rule-violation")
+        self.assertNotEqual(parent["decisionCode"], "allow-contextual-authority")
+
+        global_scope = resolve("global-scope-scoped-mandatory-rule")
+        self.assertIn("CARD-CONTENT-MANDATORY-001", global_scope["applicableRuleIds"])
+        self.assertEqual(global_scope["decisionCode"], "mandatory-rule-violation")
+
+    def test_multiple_affected_surfaces_keep_rule_and_exception_scope_local(self):
+        result = resolve("multi-affected-surface-exception")
+        self.assertEqual(set(result["applicableRuleIds"]), {"MULTI-SURFACE-HEADER-001", "MULTI-SURFACE-FOOTER-001"})
+        self.assertEqual(result["appliedExceptionIds"], {"MULTI-SURFACE-HEADER-001": "EX-MULTI-HEADER-001"})
+        footer = next(item for item in result["ruleDecisions"] if item["ruleId"] == "MULTI-SURFACE-FOOTER-001")
+        self.assertIsNone(footer["exceptionId"])
+        self.assertEqual(result["decisionCode"], "mandatory-rule-violation")
+
+    def test_l2_deviation_uses_preference_authority_not_mutation_authority(self):
+        delegated = resolve("delegated-l2-deviation-authority")
+        self.assertEqual(delegated["decisionCode"], "allow-preference-deviation")
+        self.assertEqual(delegated["preferenceDeviationAuthority"], "delegated")
+
+        insufficient = resolve("justified-l2-insufficient-delegated-authority")
+        self.assertEqual(insufficient["decisionCode"], "preference-deviation-authority-insufficient")
+
+    def test_unresolved_mandatory_relation_is_not_presented_as_compatible(self):
+        result = resolve("unresolved-mandatory-semantics")
+        self.assertEqual(result["decisionCode"], "mandatory-semantics-unresolved")
+        self.assertTrue(any(item["relation"] == "unresolved" and item["mandatory"] for item in result["semanticRelations"]))
+        self.assertFalse(any(item["relation"] == "compatible" for item in result["semanticRelations"]))
 
     def test_authorization_invariant_matrix_uses_independent_expectations(self):
         matrix = json.loads((ROOT / "tests/fixtures/p0.3-authorization-matrix.json").read_text())
@@ -201,7 +235,8 @@ class P03AdaptiveContractTests(unittest.TestCase):
         bad_time["evaluatedAt"] = "2026-11-29 12:00:00"
         self.assertTrue(any("evaluatedAt" in error for error in validate_contract(contract, bad_time)))
         bad_rule = copy.deepcopy(contract)
-        bad_rule["persistentPolicy"]["rules"][4]["semanticConstraint"]["operator"] = "maybe"
+        typography = next(rule for rule in bad_rule["persistentPolicy"]["rules"] if rule["id"] == "TYPOGRAPHY-BODY-001")
+        typography["semanticConstraint"]["operator"] = "maybe"
         self.assertTrue(any("unsupported operator" in error for error in validate_contract(bad_rule)))
 
         bad_knowledge = copy.deepcopy(scenarios)

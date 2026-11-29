@@ -188,6 +188,44 @@
       "task": "Inspect the applicable toolbar spacing policy without changing the UI.",
       "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "prohibited", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
       "request": {"operation": "review", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "semanticEvidence": ["Inspection only; no UI mutation is requested."], "change": "Review the policy and report the applicable rule."}
+    },
+    {
+      "id": "parent-scope-child-mandatory-rule",
+      "task": "Change the card content surface under a parent card request scope.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.content"], "requestedBehaviorScope": ["dashboard.card.content"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.content", "scope": "dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.card.content"], "affectedBehaviors": ["dashboard.card.content"], "change": "Remove the required card content structure."}
+    },
+    {
+      "id": "global-scope-scoped-mandatory-rule",
+      "task": "Change a card content surface under a global inspection scope.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.content"], "requestedBehaviorScope": ["dashboard.card.content"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.content", "scope": "global", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.card.content"], "affectedBehaviors": ["dashboard.card.content"], "change": "Remove the required card content structure."}
+    },
+    {
+      "id": "multi-affected-surface-exception",
+      "task": "Change two card sub-surfaces while using an exception scoped to only the header.",
+      "policyOverlayRef": "POLICY-MULTI-SURFACE-FIXTURE",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.header", "dashboard.card.footer"], "requestedBehaviorScope": ["dashboard.card.header", "dashboard.card.footer"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.multi", "scope": "dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.card.header", "dashboard.card.footer"], "affectedBehaviors": ["dashboard.card.header", "dashboard.card.footer"], "exceptionRefs": ["EX-MULTI-HEADER-001"], "change": "Change both card sub-surfaces."}
+    },
+    {
+      "id": "delegated-l2-deviation-authority",
+      "task": "Use a delegated, reversible card spacing preference deviation.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.spacing"], "requestedBehaviorScope": ["dashboard.card.spacing"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.spacing", "scope": "dashboard.card", "changeEffect": "deviates", "affectedDesignSurfaces": ["dashboard.card"], "affectedBehaviors": ["dashboard.card.spacing"], "rationale": "The card grid needs a larger gap at this viewport; the change is reversible and does not alter behavior.", "change": "Use a larger card spacing value."}
+    },
+    {
+      "id": "justified-l2-insufficient-delegated-authority",
+      "task": "Use a justified card spacing preference deviation without delegated deviation authority.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.spacing"], "requestedBehaviorScope": ["dashboard.card.spacing"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.spacing", "scope": "dashboard.card", "changeEffect": "deviates", "affectedDesignSurfaces": ["dashboard.card"], "affectedBehaviors": ["dashboard.card.spacing"], "rationale": "The card grid needs a larger gap at this viewport; the change is reversible and does not alter behavior.", "change": "Use a larger card spacing value."}
+    },
+    {
+      "id": "unresolved-mandatory-semantics",
+      "task": "Resolve a title treatment where two mandatory requirements lack structured semantic evidence.",
+      "policyOverlayRef": "POLICY-UNRESOLVED-MANDATORY-FIXTURE",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.content"], "behaviorScope": ["dashboard.content.title"], "requestedBehaviorScope": ["dashboard.content.title"], "impactBoundary": ["dashboard.content"], "protectedBehaviorIds": []},
+      "request": {"operation": "resolve", "target": "typography.title", "scope": "dashboard.content", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.content.title"], "affectedBehaviors": ["dashboard.content.title"], "semanticEvidence": ["Inspection only; no title treatment is changed."], "change": "Resolve the title requirements."}
     }
   ]
 }

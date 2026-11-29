@@ -24,6 +24,12 @@
     {"id": "valid-exception", "baseScenarioId": "valid-scoped-exception", "overrides": {}, "expected": {"status": "allowed", "decisionCode": "allow-valid-exception"}},
     {"id": "approved-brownfield", "baseScenarioId": "approved-brownfield-rule-binds", "overrides": {}, "expected": {"status": "blocked", "decisionCode": "mandatory-rule-violation"}},
     {"id": "unapproved-inferred-rule", "baseScenarioId": "unapproved-active-brownfield-rule-not-binding", "overrides": {}, "expected": {"status": "allowed", "decisionCode": "allow-contextual-authority"}},
-    {"id": "read-only-prohibited", "baseScenarioId": "read-only-inspection-with-prohibited-authority", "overrides": {}, "expected": {"status": "allowed", "decisionCode": "allow-read-only-inspection"}}
+    {"id": "read-only-prohibited", "baseScenarioId": "read-only-inspection-with-prohibited-authority", "overrides": {}, "expected": {"status": "allowed", "decisionCode": "allow-read-only-inspection"}},
+    {"id": "parent-scope-child-rule", "baseScenarioId": "parent-scope-child-mandatory-rule", "overrides": {}, "expected": {"status": "blocked", "decisionCode": "mandatory-rule-violation"}},
+    {"id": "global-scope-child-rule", "baseScenarioId": "global-scope-scoped-mandatory-rule", "overrides": {}, "expected": {"status": "blocked", "decisionCode": "mandatory-rule-violation"}},
+    {"id": "multi-surface-local-exception", "baseScenarioId": "multi-affected-surface-exception", "overrides": {}, "expected": {"status": "blocked", "decisionCode": "mandatory-rule-violation"}},
+    {"id": "delegated-preference-deviation", "baseScenarioId": "delegated-l2-deviation-authority", "overrides": {}, "expected": {"status": "allowed", "decisionCode": "allow-preference-deviation"}},
+    {"id": "insufficient-preference-authority", "baseScenarioId": "justified-l2-insufficient-delegated-authority", "overrides": {}, "expected": {"status": "blocked", "decisionCode": "preference-deviation-authority-insufficient"}},
+    {"id": "unresolved-mandatory-relation", "baseScenarioId": "unresolved-mandatory-semantics", "overrides": {}, "expected": {"status": "blocked", "decisionCode": "mandatory-semantics-unresolved"}}
   ]
 }

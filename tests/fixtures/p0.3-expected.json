@@ -28,5 +28,11 @@
   "generic-protected-delete-without-rule": {"status": "blocked", "decisionCode": "protected-behavior-modification"},
   "approved-brownfield-rule-binds": {"status": "blocked", "decisionCode": "mandatory-rule-violation"},
   "unapproved-active-brownfield-rule-not-binding": {"status": "allowed", "decisionCode": "allow-contextual-authority"},
-  "read-only-inspection-with-prohibited-authority": {"status": "allowed", "decisionCode": "allow-read-only-inspection"}
+  "read-only-inspection-with-prohibited-authority": {"status": "allowed", "decisionCode": "allow-read-only-inspection"},
+  "parent-scope-child-mandatory-rule": {"status": "blocked", "decisionCode": "mandatory-rule-violation"},
+  "global-scope-scoped-mandatory-rule": {"status": "blocked", "decisionCode": "mandatory-rule-violation"},
+  "multi-affected-surface-exception": {"status": "blocked", "decisionCode": "mandatory-rule-violation"},
+  "delegated-l2-deviation-authority": {"status": "allowed", "decisionCode": "allow-preference-deviation"},
+  "justified-l2-insufficient-delegated-authority": {"status": "blocked", "decisionCode": "preference-deviation-authority-insufficient"},
+  "unresolved-mandatory-semantics": {"status": "blocked", "decisionCode": "mandatory-semantics-unresolved"}
 }
