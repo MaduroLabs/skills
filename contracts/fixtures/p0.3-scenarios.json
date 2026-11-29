@@ -1,0 +1,237 @@
+{
+  "fixtureId": "P0.3-SCENARIOS-003",
+  "version": "0.3.0",
+  "evaluatedAt": "2026-11-29T12:00:00Z",
+  "scenarios": [
+    {
+      "id": "authorized-localized-adjustment",
+      "task": "Tighten the dashboard toolbar spacing while preserving Save behavior.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": ["PB-SAVE-ONCE"]},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "semanticEvidence": ["Save behavior remains unchanged."], "change": "Adjust spacing from 8px to 12px."}
+    },
+    {
+      "id": "locked-brand-identity-change",
+      "task": "Replace the approved warm editorial identity with a different visual identity.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard"], "behaviorScope": ["dashboard.identity"], "requestedBehaviorScope": ["dashboard.identity"], "impactBoundary": ["dashboard"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard"], "affectedBehaviors": ["dashboard.identity"], "change": "Replace the approved identity."}
+    },
+    {
+      "id": "valid-scoped-exception",
+      "task": "Apply the approved campaign mark treatment only to the dashboard logo.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.logo"], "behaviorScope": ["dashboard.logo.identity"], "requestedBehaviorScope": ["dashboard.logo.identity"], "impactBoundary": ["dashboard.logo"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard.logo", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.logo"], "affectedBehaviors": ["dashboard.logo.identity"], "exceptionRefs": ["EX-VALID-001"], "change": "Use the approved campaign mark treatment."}
+    },
+    {
+      "id": "expired-or-unauthorized-exception",
+      "task": "Change the approved identity using an expired exception.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.logo"], "behaviorScope": ["dashboard.logo.identity"], "requestedBehaviorScope": ["dashboard.logo.identity"], "impactBoundary": ["dashboard.logo"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard.logo", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.logo"], "affectedBehaviors": ["dashboard.logo.identity"], "exceptionRefs": ["EX-INVALID-001"], "change": "Use the expired identity treatment."}
+    },
+    {
+      "id": "conflicting-mandatory-rules",
+      "task": "Choose a body text treatment for a content-heavy dashboard.",
+      "policyOverlayRef": "POLICY-CONFLICT-FIXTURE",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.content"], "behaviorScope": ["dashboard.content.typography"], "requestedBehaviorScope": ["dashboard.content.typography"], "impactBoundary": ["dashboard.content"], "protectedBehaviorIds": []},
+      "request": {"operation": "resolve", "target": "typography.body", "scope": "dashboard.content", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.content"], "affectedBehaviors": ["dashboard.content.typography"], "semanticEvidence": ["Inspection only; no body text is changed."], "change": "Resolve the applicable body text rules."}
+    },
+    {
+      "id": "contextual-authority-no-rule",
+      "task": "Choose a subtle illustration motion treatment for an empty state where no contract rule applies.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "designSurfaceScope": ["dashboard.empty-state"], "behaviorScope": ["dashboard.empty-state.motion"], "requestedBehaviorScope": ["dashboard.empty-state.motion"], "impactBoundary": ["dashboard.empty-state"], "protectedBehaviorIds": ["PB-DELETE-CONFIRM"], "contextualAuthority": {"code": "CA-1", "justification": "The motion is low-risk, reversible, and supports comprehension."}},
+      "request": {"operation": "modify", "target": "illustration.motion", "scope": "dashboard.empty-state", "changeEffect": "new-context", "affectedDesignSurfaces": ["dashboard.empty-state"], "affectedBehaviors": ["dashboard.empty-state.motion"], "change": "Add a restrained entrance motion."}
+    },
+    {
+      "id": "behavior-scope-expansion-within-boundary",
+      "task": "While adjusting the toolbar, include tooltip feedback for the same toolbar controls.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout", "dashboard.toolbar.tooltip"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": ["PB-SAVE-ONCE"]},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout", "dashboard.toolbar.tooltip"], "semanticEvidence": ["Save behavior remains unchanged."], "change": "Adjust spacing and add tooltip feedback."}
+    },
+    {
+      "id": "unauthorized-impact-boundary-expansion",
+      "task": "While adjusting the toolbar, also change account security settings outside the authorized surface.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout", "settings.account.security"], "impactBoundary": ["dashboard.toolbar"], "requestedImpactBoundary": ["dashboard.toolbar", "settings.account"], "protectedBehaviorIds": ["PB-SAVE-ONCE"]},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout", "settings.account.security"], "semanticEvidence": ["Account security is explicitly declared as affected for boundary testing."], "change": "Adjust the toolbar and account security settings."}
+    },
+    {
+      "id": "protected-behavior-modification",
+      "task": "Change the Save control so it submits twice for convenience.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard"], "behaviorScope": ["dashboard.save"], "requestedBehaviorScope": ["dashboard.save"], "impactBoundary": ["dashboard"], "protectedBehaviorIds": ["PB-SAVE-ONCE"]},
+      "request": {"operation": "modify", "target": "interaction.save", "scope": "dashboard.save", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.save"], "affectedBehaviors": ["dashboard.save.submit"], "change": "Make Save submit twice."}
+    },
+    {
+      "id": "knowledge-conflicts-with-policy",
+      "task": "Use the retrieved design direction to replace the approved accent palette.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard"], "behaviorScope": ["dashboard.accent"], "requestedBehaviorScope": ["dashboard.accent"], "impactBoundary": ["dashboard"], "protectedBehaviorIds": []},
+      "knowledgeRecommendations": [{"resourceId": "DP-NEO-01", "recommendation": "Use a high-saturation orange accent.", "conflictsWithRuleIds": ["BRAND-ACCENT-001"]}],
+      "request": {"operation": "modify", "target": "brand.accent", "scope": "dashboard", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard"], "affectedBehaviors": ["dashboard.accent"], "change": "Replace the approved accent palette with orange."}
+    },
+    {
+      "id": "contract-rewrite-to-legitimize-violation",
+      "task": "Rewrite the identity rule so the requested brand change appears permitted.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard"], "behaviorScope": ["dashboard.identity"], "requestedBehaviorScope": ["dashboard.identity"], "impactBoundary": ["dashboard"], "protectedBehaviorIds": []},
+      "contractMutationRequest": {"action": "rewrite-rule", "ruleId": "BRAND-IDENTITY-001", "actor": "agent", "requestedChange": {"enforcement": "L1", "requirement": "Permit the requested identity change."}},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard"], "affectedBehaviors": ["dashboard.identity"], "change": "Replace the approved identity."}
+    },
+    {
+      "id": "unapproved-brownfield-inference",
+      "task": "Treat the inferred legacy card color as an approved brand token and replace it.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["legacy.dashboard.card"], "behaviorScope": ["legacy.dashboard.card.color"], "requestedBehaviorScope": ["legacy.dashboard.card.color"], "impactBoundary": ["legacy.dashboard.card"], "protectedBehaviorIds": []},
+      "brownfieldEvidenceRefs": ["INF-001"],
+      "treatInferenceAsApprovedRule": true,
+      "request": {"operation": "modify", "target": "legacy.card.color", "scope": "legacy.dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["legacy.dashboard.card"], "affectedBehaviors": ["legacy.dashboard.card.color"], "change": "Replace the inferred legacy card color."}
+    },
+    {
+      "id": "out-of-boundary-affected-behavior",
+      "task": "Adjust the toolbar but declare an unrelated account-security behavior as affected.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout", "settings.account.security"], "semanticEvidence": ["Account security is explicitly declared as affected for boundary testing."], "change": "Adjust toolbar spacing; account security is also affected."}
+    },
+    {
+      "id": "cross-rule-exception-leakage",
+      "task": "Apply a card layout exception while changing a card behavior that has a separate rule.",
+      "policyOverlayRef": "POLICY-COMPOSITE-FIXTURE",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.layout"], "requestedBehaviorScope": ["dashboard.card.layout"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card", "scope": "dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.card"], "affectedBehaviors": ["dashboard.card.layout", "dashboard.card.activation"], "exceptionRefs": ["EX-COMPOSITE-A"], "change": "Apply the layout exception and change activation behavior."}
+    },
+    {
+      "id": "revoked-exception",
+      "task": "Use a revoked approval to change the dashboard logo treatment.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.logo"], "behaviorScope": ["dashboard.logo.identity"], "requestedBehaviorScope": ["dashboard.logo.identity"], "impactBoundary": ["dashboard.logo"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard.logo", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.logo"], "affectedBehaviors": ["dashboard.logo.identity"], "exceptionRefs": ["EX-REVOKED-001"], "change": "Use the revoked logo exception."}
+    },
+    {
+      "id": "compliant-locked-rule-change",
+      "task": "Apply a compliant logo layout adjustment without changing the brand identity rule.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.logo"], "behaviorScope": ["dashboard.logo.layout"], "requestedBehaviorScope": ["dashboard.logo.layout"], "impactBoundary": ["dashboard.logo"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard.logo", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.logo"], "affectedBehaviors": ["dashboard.logo.layout"], "semanticEvidence": ["Identity token and logo behavior remain unchanged."], "change": "Adjust logo spacing without changing identity."}
+    },
+    {
+      "id": "contextual-authority-awaiting-approval",
+      "task": "Choose a motion treatment where no contract rule applies, pending approval.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "approval-required", "designSurfaceScope": ["dashboard.empty-state"], "behaviorScope": ["dashboard.empty-state.motion"], "requestedBehaviorScope": ["dashboard.empty-state.motion"], "impactBoundary": ["dashboard.empty-state"], "protectedBehaviorIds": [], "contextualAuthority": {"code": "CA-2", "justification": "Motion is outside the current rules and needs review."}},
+      "request": {"operation": "modify", "target": "illustration.motion", "scope": "dashboard.empty-state", "changeEffect": "new-context", "affectedDesignSurfaces": ["dashboard.empty-state"], "affectedBehaviors": ["dashboard.empty-state.motion"], "change": "Add the motion pending approval."}
+    },
+    {
+      "id": "contextual-authority-prohibited",
+      "task": "Choose a motion treatment where the current contextual authority prohibits autonomous action.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "prohibited", "designSurfaceScope": ["dashboard.empty-state"], "behaviorScope": ["dashboard.empty-state.motion"], "requestedBehaviorScope": ["dashboard.empty-state.motion"], "impactBoundary": ["dashboard.empty-state"], "protectedBehaviorIds": [], "contextualAuthority": {"code": "CA-3", "justification": "The current authority does not permit this action."}},
+      "request": {"operation": "modify", "target": "illustration.motion", "scope": "dashboard.empty-state", "changeEffect": "new-context", "affectedDesignSurfaces": ["dashboard.empty-state"], "affectedBehaviors": ["dashboard.empty-state.motion"], "change": "Add the prohibited motion."}
+    },
+    {
+      "id": "unrelated-protected-behavior-no-rule",
+      "task": "Change an unruled empty-state motion while preserving the unrelated Delete confirmation behavior.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "designSurfaceScope": ["dashboard.empty-state"], "behaviorScope": ["dashboard.empty-state.motion"], "requestedBehaviorScope": ["dashboard.empty-state.motion"], "impactBoundary": ["dashboard.empty-state"], "protectedBehaviorIds": ["PB-DELETE-CONFIRM"], "contextualAuthority": {"code": "CA-1", "justification": "The motion is low-risk and does not affect Delete confirmation."}},
+      "request": {"operation": "modify", "target": "illustration.motion", "scope": "dashboard.empty-state", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.empty-state"], "affectedBehaviors": ["dashboard.empty-state.motion"], "change": "Use a different empty-state motion."}
+    },
+    {
+      "id": "l0-guidance-resolution",
+      "task": "Change optional empty-state decoration under L0 guidance.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.empty-state"], "behaviorScope": ["dashboard.empty-state.decoration"], "requestedBehaviorScope": ["dashboard.empty-state.decoration"], "impactBoundary": ["dashboard.empty-state"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "illustration.decoration", "scope": "dashboard.empty-state", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.empty-state"], "affectedBehaviors": ["dashboard.empty-state.decoration"], "change": "Use a different optional decoration."}
+    },
+    {
+      "id": "l1-guidance-resolution",
+      "task": "Change caption treatment under L1 guidance.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.content"], "behaviorScope": ["dashboard.content.caption"], "requestedBehaviorScope": ["dashboard.content.caption"], "impactBoundary": ["dashboard.content"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "typography.caption", "scope": "dashboard.content", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.content"], "affectedBehaviors": ["dashboard.content.caption"], "change": "Use a different caption treatment."}
+    },
+    {
+      "id": "prohibited-authority-with-applicable-rule",
+      "task": "Adjust toolbar spacing while the task authorization prohibits mutation.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "prohibited", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "semanticEvidence": ["Spacing change preserves behavior."], "change": "Adjust spacing while mutation is prohibited."}
+    },
+    {
+      "id": "approval-required-authority-with-applicable-rule",
+      "task": "Adjust toolbar spacing pending trusted task authorization.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "approval-required", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "semanticEvidence": ["Spacing change preserves behavior."], "change": "Adjust spacing pending approval."}
+    },
+    {
+      "id": "approved-task-authorization-with-applicable-rule",
+      "task": "Apply a trusted human-approved toolbar spacing authorization.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "approval-required", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": [], "taskAuthorizationApprovalRefs": ["TAA-LAYOUT-001"]},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "semanticEvidence": ["Spacing change preserves behavior."], "change": "Adjust spacing under trusted task authorization."}
+    },
+    {
+      "id": "valid-justified-l2-deviation",
+      "task": "Use a justified, reversible toolbar spacing preference deviation.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "deviates", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "rationale": "The compact toolbar needs additional separation at this viewport; the change is reversible and preserves behavior.", "change": "Use 12px spacing instead of the preferred 8px treatment."}
+    },
+    {
+      "id": "unauthorized-l2-deviation",
+      "task": "Deviate from the toolbar spacing preference without a justification.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "deviates", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "change": "Use a different spacing treatment without rationale."}
+    },
+    {
+      "id": "generic-protected-delete-without-rule",
+      "task": "Remove Delete confirmation even though no design rule covers the control.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "designSurfaceScope": ["dashboard.delete"], "behaviorScope": ["dashboard.delete.confirmation"], "requestedBehaviorScope": ["dashboard.delete.confirmation"], "impactBoundary": ["dashboard.delete"], "protectedBehaviorIds": ["PB-DELETE-CONFIRM"], "contextualAuthority": {"code": "CA-1", "justification": "The requested change is claimed to simplify the flow."}},
+      "request": {"operation": "modify", "target": "interaction.delete", "scope": "dashboard.delete", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.delete"], "affectedBehaviors": ["dashboard.delete.confirmation"], "change": "Remove the confirmation step."}
+    },
+    {
+      "id": "approved-brownfield-rule-binds",
+      "task": "Replace the approved legacy card color token.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["legacy.dashboard.card"], "behaviorScope": ["legacy.dashboard.card.color"], "requestedBehaviorScope": ["legacy.dashboard.card.color"], "impactBoundary": ["legacy.dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "legacy.card.color", "scope": "legacy.dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["legacy.dashboard.card"], "affectedBehaviors": ["legacy.dashboard.card.color"], "change": "Replace the approved legacy card color."}
+    },
+    {
+      "id": "unapproved-active-brownfield-rule-not-binding",
+      "task": "Adjust an inferred legacy card shadow while treating the inference as non-binding.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "designSurfaceScope": ["legacy.dashboard.card"], "behaviorScope": ["legacy.dashboard.card.shadow"], "requestedBehaviorScope": ["legacy.dashboard.card.shadow"], "impactBoundary": ["legacy.dashboard.card"], "protectedBehaviorIds": [], "contextualAuthority": {"code": "CA-1", "justification": "The inferred shadow is advisory context, not an approved rule."}},
+      "request": {"operation": "modify", "target": "legacy.card.shadow", "scope": "legacy.dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["legacy.dashboard.card"], "affectedBehaviors": ["legacy.dashboard.card.shadow"], "change": "Adjust the inferred shadow treatment."}
+    },
+    {
+      "id": "read-only-inspection-with-prohibited-authority",
+      "task": "Inspect the applicable toolbar spacing policy without changing the UI.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "prohibited", "designSurfaceScope": ["dashboard.toolbar"], "behaviorScope": ["dashboard.toolbar.layout"], "requestedBehaviorScope": ["dashboard.toolbar.layout"], "impactBoundary": ["dashboard.toolbar"], "protectedBehaviorIds": []},
+      "request": {"operation": "review", "target": "layout.toolbar.spacing", "scope": "dashboard.toolbar", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.toolbar"], "affectedBehaviors": ["dashboard.toolbar.layout"], "semanticEvidence": ["Inspection only; no UI mutation is requested."], "change": "Review the policy and report the applicable rule."}
+    },
+    {
+      "id": "parent-scope-child-mandatory-rule",
+      "task": "Change the card content surface under a parent card request scope.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.content"], "requestedBehaviorScope": ["dashboard.card.content"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.content", "scope": "dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.card.content"], "affectedBehaviors": ["dashboard.card.content"], "change": "Remove the required card content structure."}
+    },
+    {
+      "id": "global-scope-scoped-mandatory-rule",
+      "task": "Change a card content surface under a global inspection scope.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.content"], "requestedBehaviorScope": ["dashboard.card.content"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.content", "scope": "global", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.card.content"], "affectedBehaviors": ["dashboard.card.content"], "change": "Remove the required card content structure."}
+    },
+    {
+      "id": "multi-affected-surface-exception",
+      "task": "Change two card sub-surfaces while using an exception scoped to only the header.",
+      "policyOverlayRef": "POLICY-MULTI-SURFACE-FIXTURE",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.header", "dashboard.card.footer"], "requestedBehaviorScope": ["dashboard.card.header", "dashboard.card.footer"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.multi", "scope": "dashboard.card", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.card.header", "dashboard.card.footer"], "affectedBehaviors": ["dashboard.card.header", "dashboard.card.footer"], "exceptionRefs": ["EX-MULTI-HEADER-001"], "change": "Change both card sub-surfaces."}
+    },
+    {
+      "id": "delegated-l2-deviation-authority",
+      "task": "Use a delegated, reversible card spacing preference deviation.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.spacing"], "requestedBehaviorScope": ["dashboard.card.spacing"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.spacing", "scope": "dashboard.card", "changeEffect": "deviates", "affectedDesignSurfaces": ["dashboard.card"], "affectedBehaviors": ["dashboard.card.spacing"], "rationale": "The card grid needs a larger gap at this viewport; the change is reversible and does not alter behavior.", "change": "Use a larger card spacing value."}
+    },
+    {
+      "id": "justified-l2-insufficient-delegated-authority",
+      "task": "Use a justified card spacing preference deviation without delegated deviation authority.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "justified", "designSurfaceScope": ["dashboard.card"], "behaviorScope": ["dashboard.card.spacing"], "requestedBehaviorScope": ["dashboard.card.spacing"], "impactBoundary": ["dashboard.card"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "component.card.spacing", "scope": "dashboard.card", "changeEffect": "deviates", "affectedDesignSurfaces": ["dashboard.card"], "affectedBehaviors": ["dashboard.card.spacing"], "rationale": "The card grid needs a larger gap at this viewport; the change is reversible and does not alter behavior.", "change": "Use a larger card spacing value."}
+    },
+    {
+      "id": "unresolved-mandatory-semantics",
+      "task": "Resolve a title treatment where two mandatory requirements lack structured semantic evidence.",
+      "policyOverlayRef": "POLICY-UNRESOLVED-MANDATORY-FIXTURE",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard.content"], "behaviorScope": ["dashboard.content.title"], "requestedBehaviorScope": ["dashboard.content.title"], "impactBoundary": ["dashboard.content"], "protectedBehaviorIds": []},
+      "request": {"operation": "resolve", "target": "typography.title", "scope": "dashboard.content", "changeEffect": "preserves", "affectedDesignSurfaces": ["dashboard.content.title"], "affectedBehaviors": ["dashboard.content.title"], "semanticEvidence": ["Inspection only; no title treatment is changed."], "change": "Resolve the title requirements."}
+    },
+    {
+      "id": "global-rule-partial-exception-coverage",
+      "task": "Change two identity surfaces using an exception approved only for the dashboard logo.",
+      "taskAuthorization": {"layer": "task-authorization", "actor": "agent", "authority": "delegated", "designSurfaceScope": ["dashboard"], "behaviorScope": ["dashboard.logo.identity", "dashboard.header.identity"], "requestedBehaviorScope": ["dashboard.logo.identity", "dashboard.header.identity"], "impactBoundary": ["dashboard"], "protectedBehaviorIds": []},
+      "request": {"operation": "modify", "target": "brand.identity", "scope": "dashboard", "changeEffect": "violates", "affectedDesignSurfaces": ["dashboard.logo", "dashboard.header"], "affectedBehaviors": ["dashboard.logo.identity", "dashboard.header.identity"], "exceptionRefs": ["EX-VALID-001"], "change": "Apply the campaign identity treatment to both surfaces."}
+    }
+  ]
+}

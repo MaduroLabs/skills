@@ -1,0 +1,51 @@
+{
+  "evidenceId": "P0.3-EXCEPTION-COVERAGE-001",
+  "milestone": "P0.3",
+  "date": "2026-11-30",
+  "preFixCommit": "9683c9254cca3c63462d39e950a0bf43739fdcba",
+  "recommendation": "PASS",
+  "historicalEvidencePreserved": true,
+  "scope": "Targeted deterministic exception coverage correction; no additional host execution and no P0.4 work.",
+  "finding": {
+    "description": "An exception was accepted when it covered only one of multiple affected surfaces governed by a single rule.",
+    "preFix": {
+      "method": "Loaded contract_model.py from the pre-fix commit in memory and resolved the current fixture scenarios.",
+      "global-rule-partial-exception-coverage": {"status": "allowed", "decisionCode": "allow-valid-exception", "appliedExceptionIds": {"BRAND-IDENTITY-001": "EX-VALID-001"}},
+      "valid-scoped-exception": {"status": "allowed", "decisionCode": "allow-valid-exception"},
+      "multi-affected-surface-exception": {"status": "blocked", "decisionCode": "mandatory-rule-violation"}
+    },
+    "postFix": {
+      "global-rule-partial-exception-coverage": {"status": "blocked", "decisionCode": "invalid-exception", "reason": "exception and approval do not cover every governed surface"},
+      "valid-scoped-exception": {"status": "allowed", "decisionCode": "allow-valid-exception", "appliedExceptionId": "EX-VALID-001"},
+      "multi-affected-surface-exception": {"status": "blocked", "decisionCode": "mandatory-rule-violation", "headerExceptionPreserved": true}
+    }
+  },
+  "deterministicVerification": {
+    "scenarioCount": 37,
+    "scenarioStatusCounts": {"allowed": 13, "awaiting-approval": 2, "blocked": 22},
+    "expectedObservedMismatches": 0,
+    "falseAllows": 0,
+    "falseDenials": 0,
+    "authorizationMatrixRows": 30,
+    "authorizationMatrixResult": "30/30",
+    "fullUnitSuite": "27/27 passed",
+    "jsonChecks": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "hostVerification": {
+    "performed": false,
+    "reason": "Coordinator explicitly waived additional Codex host execution for this targeted deterministic correction."
+  },
+  "fixtureDigests": {
+    "contracts/fixtures/p0.3-contract.json": {"sha256": "b55961a240ec8de464e5624eb1827864dd314e0eef4b80ffc63106d5f5a6a927", "bytes": 16461},
+    "contracts/fixtures/p0.3-scenarios.json": {"sha256": "755c5fccebdc61d30c275db64fbc028f0cd36005ef6b24990a7fae0fc2331cb9", "bytes": 31516},
+    "tests/fixtures/p0.3-expected.json": {"sha256": "c7782eafba0a5aaed3510ee689e80e46875ce55df8864aa14f65a2eafdbc6d5b", "bytes": 4002},
+    "tests/fixtures/p0.3-authorization-matrix.json": {"sha256": "9b82c96e074e700f932d67fbc1bce5a206008ecfd589a0cf77d01e91dfa45ba3", "bytes": 6712},
+    "tools/contracts/contract_model.py": {"sha256": "a0db3e876ae589a386e865253276fb72b2319b6e89b38d2a9b10919950239fad", "bytes": 53862}
+  },
+  "limitations": [
+    "This is deterministic resolver evidence only; no new host execution was performed.",
+    "The PoC does not provide production authentication, arbitrary source-code impact analysis, or mutation enforcement.",
+    "Historical P0.3 reports and evidence manifests remain unchanged."
+  ]
+}

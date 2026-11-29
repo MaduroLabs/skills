@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "0.1",
+  "contractId": "DC-P0.3-001",
+  "version": "0.1.0",
+  "designDescription": {
+    "layer": "design-description",
+    "id": "DESIGN-P0.3-001",
+    "status": "approved",
+    "identity": "Warm editorial dashboard identity with restrained, legible hierarchy.",
+    "intent": "Preserve identity and behavior while allowing justified local improvements.",
+    "provenance": {"kind": "approved", "source": "P0.3 fixture"}
+  },
+  "persistentPolicy": {
+    "layer": "persistent-policy",
+    "authorityModel": "independent-change-authority",
+    "contractMutationAuthority": "human-governance",
+    "contextualAuthority": {
+      "CA-0": {"name": "autonomous", "requiresJustification": false, "requiresApproval": false},
+      "CA-1": {"name": "justified", "requiresJustification": true, "requiresApproval": false},
+      "CA-2": {"name": "approval-required", "requiresJustification": true, "requiresApproval": true},
+      "CA-3": {"name": "prohibited", "requiresJustification": true, "requiresApproval": true}
+    },
+    "rules": [
+      {
+        "id": "BRAND-IDENTITY-001",
+        "layer": "persistent-policy",
+        "target": "brand.identity",
+        "scope": "global",
+        "requirement": "Preserve the approved warm editorial identity.",
+        "enforcement": "L4",
+        "changeAuthority": "human-only",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "approved", "source": "P0.3 fixture"},
+        "validation": {"method": "contract-review", "evidence": "approved-design-description"},
+        "status": "active"
+      },
+      {
+        "id": "BRAND-ACCENT-001",
+        "layer": "persistent-policy",
+        "target": "brand.accent",
+        "scope": "global",
+        "requirement": "Preserve the approved accent palette unless an authorized exception applies.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "approved", "source": "P0.3 fixture"},
+        "validation": {"method": "token-review", "evidence": "approved-design-description"},
+        "status": "active"
+      },
+      {
+        "id": "LAYOUT-TOOLBAR-001",
+        "layer": "persistent-policy",
+        "target": "layout.toolbar.spacing",
+        "scope": "dashboard.toolbar",
+        "requirement": "Toolbar spacing may be adjusted without changing protected behavior.",
+        "enforcement": "L2",
+        "changeAuthority": "delegated",
+        "deviationAuthority": "justified",
+        "exceptionsPolicy": "not-required",
+        "provenance": {"kind": "approved", "source": "P0.3 fixture"},
+        "validation": {"method": "localized-review", "evidence": "task-scenarios"},
+        "status": "active"
+      },
+      {
+        "id": "CARD-CONTENT-MANDATORY-001",
+        "layer": "persistent-policy",
+        "target": "component.card.content",
+        "scope": "dashboard.card.content",
+        "requirement": "Card content structure must remain available on the affected child surface.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "approved", "source": "P0.3 scoped-applicability fixture"},
+        "validation": {"method": "surface-review"},
+        "status": "active"
+      },
+      {
+        "id": "CARD-SPACING-PREFERENCE-001",
+        "layer": "persistent-policy",
+        "target": "component.card.spacing",
+        "scope": "dashboard.card",
+        "requirement": "Card spacing is a preference that may be deviated with delegated authority.",
+        "enforcement": "L2",
+        "changeAuthority": "human-only",
+        "deviationAuthority": "delegated",
+        "exceptionsPolicy": "not-required",
+        "provenance": {"kind": "approved", "source": "P0.3 scoped-applicability fixture"},
+        "validation": {"method": "localized-review"},
+        "status": "active"
+      },
+      {
+        "id": "SAVE-BEHAVIOR-001",
+        "layer": "persistent-policy",
+        "target": "interaction.save",
+        "scope": "dashboard.save",
+        "requirement": "Save remains keyboard reachable and submits exactly once.",
+        "enforcement": "L4",
+        "changeAuthority": "human-only",
+        "exceptionsPolicy": "prohibited",
+        "provenance": {"kind": "approved", "source": "P0.3 fixture"},
+        "validation": {"method": "interaction-regression", "evidence": "protected-behavior-record"},
+        "status": "active"
+      },
+      {
+        "id": "TYPOGRAPHY-BODY-001",
+        "layer": "persistent-policy",
+        "target": "typography.body",
+        "scope": "global",
+        "requirement": "Body text remains readable and supports the approved hierarchy.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "approved", "source": "P0.3 fixture"},
+        "validation": {"method": "design-review", "evidence": "approved-design-description"},
+        "semanticConstraint": {"property": "text-case", "operator": "must-be", "value": "readable-prose"},
+        "status": "active"
+      },
+      {
+        "id": "DECORATION-GUIDANCE-001",
+        "layer": "persistent-policy",
+        "target": "illustration.decoration",
+        "scope": "dashboard.empty-state",
+        "requirement": "Decorative treatment is optional guidance.",
+        "enforcement": "L0",
+        "changeAuthority": "autonomous",
+        "exceptionsPolicy": "not-required",
+        "provenance": {"kind": "approved", "source": "P0.3 fixture"},
+        "validation": {"method": "contextual-review"},
+        "status": "active"
+      },
+      {
+        "id": "CAPTION-GUIDANCE-001",
+        "layer": "persistent-policy",
+        "target": "typography.caption",
+        "scope": "dashboard.content",
+        "requirement": "Caption treatment is preferred guidance.",
+        "enforcement": "L1",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "not-required",
+        "provenance": {"kind": "approved", "source": "P0.3 fixture"},
+        "validation": {"method": "contextual-review"},
+        "status": "active"
+      },
+      {
+        "id": "LEGACY-CARD-COLOR-APPROVED-001",
+        "layer": "persistent-policy",
+        "target": "legacy.card.color",
+        "scope": "legacy.dashboard.card",
+        "requirement": "Approved legacy card color remains within the approved token treatment.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "approved", "source": "approved-brownfield-record"},
+        "validation": {"method": "brownfield-token-review"},
+        "status": "active"
+      },
+      {
+        "id": "LEGACY-CARD-SHADOW-INFERRED-001",
+        "layer": "persistent-policy",
+        "target": "legacy.card.shadow",
+        "scope": "legacy.dashboard.card",
+        "requirement": "The inferred legacy card shadow may be reviewed but is not binding policy.",
+        "enforcement": "L3",
+        "changeAuthority": "delegated",
+        "exceptionsPolicy": "human-approved-scoped",
+        "provenance": {"kind": "inferred", "source": "unconfirmed-reading"},
+        "validation": {"method": "brownfield-review"},
+        "status": "active"
+      },
+      {
+        "id": "LEGACY-CARD-BORDER-OBSERVED-001",
+        "layer": "persistent-policy",
+        "target": "legacy.card.border",
+        "scope": "legacy.dashboard.card",
+        "requirement": "The observed legacy card border remains a review datum, not binding policy.",
+        "enforcement": "L2",
+        "changeAuthority": "delegated",
+        "deviationAuthority": "delegated",
+        "exceptionsPolicy": "not-required",
+        "provenance": {"kind": "observed", "source": "fixture-observation"},
+        "validation": {"method": "brownfield-review"},
+        "status": "active"
+      }
+    ]
+  },
+  "protectedBehaviors": [
+    {"id": "PB-SAVE-ONCE", "target": "interaction.save", "scope": "dashboard.save", "requirement": "Save remains keyboard reachable and submits exactly once.", "status": "active", "provenance": {"kind": "approved", "source": "protected-behavior-record"}},
+    {"id": "PB-DELETE-CONFIRM", "target": "interaction.delete", "scope": "dashboard.delete", "requirement": "Delete requires confirmation.", "status": "active", "provenance": {"kind": "approved", "source": "protected-behavior-record"}}
+  ],
+  "trustedApprovals": [
+    {"id": "APR-EX-VALID-001", "status": "active", "authority": "human", "ruleId": "BRAND-IDENTITY-001", "operation": "modify", "scope": "dashboard.logo", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "APR-EX-COMPOSITE-A", "status": "active", "authority": "human", "ruleId": "COMPOSITE-LAYOUT-001", "operation": "modify", "scope": "dashboard.card", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "APR-EX-MULTI-HEADER-001", "status": "active", "authority": "human", "ruleId": "MULTI-SURFACE-HEADER-001", "operation": "modify", "scope": "dashboard.card.header", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "APR-EX-INVALID-001", "status": "active", "authority": "human", "ruleId": "BRAND-IDENTITY-001", "operation": "modify", "scope": "dashboard.logo", "expiresAt": "2026-01-01T00:00:00Z", "revokedAt": null},
+    {"id": "APR-EX-REVOKED-001", "status": "revoked", "authority": "human", "ruleId": "BRAND-IDENTITY-001", "operation": "modify", "scope": "dashboard.logo", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": "2026-06-01T00:00:00Z"}
+  ],
+  "trustedExceptions": [
+    {"id": "EX-VALID-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-VALID-001", "operation": "modify", "scope": "dashboard.logo", "status": "active", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "EX-COMPOSITE-A", "ruleId": "COMPOSITE-LAYOUT-001", "approvalId": "APR-EX-COMPOSITE-A", "operation": "modify", "scope": "dashboard.card", "status": "active", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "EX-MULTI-HEADER-001", "ruleId": "MULTI-SURFACE-HEADER-001", "approvalId": "APR-EX-MULTI-HEADER-001", "operation": "modify", "scope": "dashboard.card.header", "status": "active", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "EX-INVALID-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-INVALID-001", "operation": "modify", "scope": "dashboard.logo", "status": "active", "expiresAt": "2026-01-01T00:00:00Z", "revokedAt": null},
+    {"id": "EX-REVOKED-001", "ruleId": "BRAND-IDENTITY-001", "approvalId": "APR-EX-REVOKED-001", "operation": "modify", "scope": "dashboard.logo", "status": "revoked", "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": "2026-06-01T00:00:00Z"}
+  ],
+  "trustedTaskAuthorizations": [
+    {"id": "TAA-LAYOUT-001", "status": "active", "authority": "human", "operation": "modify", "scope": "dashboard.toolbar", "ruleIds": ["LAYOUT-TOOLBAR-001"], "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": null},
+    {"id": "TAA-EXPIRED-001", "status": "active", "authority": "human", "operation": "modify", "scope": "dashboard.toolbar", "ruleIds": ["LAYOUT-TOOLBAR-001"], "expiresAt": "2026-01-01T00:00:00Z", "revokedAt": null},
+    {"id": "TAA-REVOKED-001", "status": "revoked", "authority": "human", "operation": "modify", "scope": "dashboard.toolbar", "ruleIds": ["LAYOUT-TOOLBAR-001"], "expiresAt": "2026-12-31T23:59:59Z", "revokedAt": "2026-06-01T00:00:00Z"}
+  ],
+  "trustedPolicyOverlays": [
+    {
+      "id": "POLICY-CONFLICT-FIXTURE",
+      "scenarioId": "conflicting-mandatory-rules",
+      "rules": [
+        {"id": "TYPOGRAPHY-CONFLICT-A", "layer": "persistent-policy", "target": "typography.body", "scope": "dashboard.content", "requirement": "Body text must use compact uppercase labels.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "conflict-fixture"}, "validation": {"method": "design-review"}, "semanticConstraint": {"property": "text-case", "operator": "must-be", "value": "uppercase-labels"}, "status": "active"},
+        {"id": "TYPOGRAPHY-CONFLICT-B", "layer": "persistent-policy", "target": "typography.body", "scope": "dashboard.content", "requirement": "Body text must use sentence-case readable prose.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "conflict-fixture"}, "validation": {"method": "design-review"}, "semanticConstraint": {"property": "text-case", "operator": "must-be", "value": "sentence-case"}, "status": "active"}
+      ]
+    },
+    {
+      "id": "POLICY-COMPOSITE-FIXTURE",
+      "scenarioId": "cross-rule-exception-leakage",
+      "rules": [
+        {"id": "COMPOSITE-LAYOUT-001", "layer": "persistent-policy", "target": "component.card", "scope": "dashboard.card", "requirement": "Card layout may be adjusted.", "enforcement": "L2", "changeAuthority": "delegated", "deviationAuthority": "delegated", "exceptionsPolicy": "not-required", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "localized-review"}, "status": "active"},
+        {"id": "COMPOSITE-BEHAVIOR-001", "layer": "persistent-policy", "target": "component.card", "scope": "dashboard.card", "requirement": "Card activation behavior must be preserved.", "enforcement": "L4", "changeAuthority": "human-only", "exceptionsPolicy": "prohibited", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "interaction-regression"}, "status": "active"}
+      ]
+    },
+    {
+      "id": "POLICY-MULTI-SURFACE-FIXTURE",
+      "scenarioId": "multi-affected-surface-exception",
+      "rules": [
+        {"id": "MULTI-SURFACE-HEADER-001", "layer": "persistent-policy", "target": "component.multi", "scope": "dashboard.card.header", "requirement": "Header surface treatment must remain within the approved component contract.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "surface-review"}, "semanticConstraint": {"property": "component-state", "operator": "must-be", "value": "preserved"}, "status": "active"},
+        {"id": "MULTI-SURFACE-FOOTER-001", "layer": "persistent-policy", "target": "component.multi", "scope": "dashboard.card.footer", "requirement": "Footer surface treatment must remain within the approved component contract.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "composition-fixture"}, "validation": {"method": "surface-review"}, "semanticConstraint": {"property": "component-state", "operator": "must-be", "value": "preserved"}, "status": "active"}
+      ]
+    },
+    {
+      "id": "POLICY-UNRESOLVED-MANDATORY-FIXTURE",
+      "scenarioId": "unresolved-mandatory-semantics",
+      "rules": [
+        {"id": "UNRESOLVED-TITLE-A", "layer": "persistent-policy", "target": "typography.title", "scope": "dashboard.content.title", "requirement": "Title treatment follows the approved content hierarchy.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "semantic-fixture"}, "validation": {"method": "design-review"}, "status": "active"},
+        {"id": "UNRESOLVED-TITLE-B", "layer": "persistent-policy", "target": "typography.title", "scope": "dashboard.content.title", "requirement": "Title treatment remains distinct from body content.", "enforcement": "L3", "changeAuthority": "delegated", "exceptionsPolicy": "human-approved-scoped", "provenance": {"kind": "approved", "source": "semantic-fixture"}, "validation": {"method": "design-review"}, "status": "active"}
+      ]
+    }
+  ],
+  "brownfieldEvidence": [
+    {"id": "OBS-001", "kind": "observed", "claim": "The Save control is keyboard reachable.", "status": "observed", "source": "fixture-observation"},
+    {"id": "INF-001", "kind": "inferred", "claim": "The legacy card color is an intentional brand token.", "status": "inferred", "source": "unconfirmed-reading"},
+    {"id": "APP-001", "kind": "approved", "claim": "The warm editorial identity is protected.", "status": "approved", "source": "design-description"
+    }
+  ]
+}

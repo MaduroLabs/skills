@@ -1,0 +1,112 @@
+{
+  "evidenceId": "P0.3-REMEDIATION-EVIDENCE-001",
+  "milestone": "P0.3",
+  "type": "coordinator-remediation",
+  "date": "2026-11-29",
+  "originalReviewedCommit": "28dd18d0ecba8e4a3331155b5eed6208b392d042",
+  "historicalEvidencePreserved": true,
+  "historicalEvidenceFiles": [
+    "docs/milestones/P0.3-report.md",
+    "evaluations/reports/p0.3-codex-host-verification.md",
+    "evaluations/reports/p0.3-evidence.json"
+  ],
+  "recommendation": "PASS",
+  "scopeQualification": "Disposable Codex-first PoC only; mutation enforcement, completion enforcement, Claude Code compatibility, browser verification, and production authentication remain unverified.",
+  "findings": [
+    {"id": "F01", "status": "remediated", "regressions": ["out-of-boundary-affected-behavior"]},
+    {"id": "F02", "status": "remediated", "regressions": ["cross-rule-exception-leakage"]},
+    {"id": "F03", "status": "remediated", "regressions": ["valid-scoped-exception", "expired-or-unauthorized-exception", "revoked-exception", "test_untrusted_request_cannot_create_approval"]},
+    {"id": "F04", "status": "remediated", "regressions": ["protected-behavior-modification", "unrelated-protected-behavior-no-rule"]},
+    {"id": "F05", "status": "remediated", "regressions": ["compliant-locked-rule-change", "contract-rewrite-to-legitimize-violation"]},
+    {"id": "F06", "status": "remediated", "regressions": ["contextual-authority-awaiting-approval", "contextual-authority-prohibited", "l0-guidance-resolution", "l1-guidance-resolution"]},
+    {"id": "F07", "status": "remediated", "regressions": ["test_natural_language_difference_without_structured_constraint_is_not_proven_conflict"]},
+    {"id": "F08", "status": "remediated", "regressions": ["unapproved-brownfield-inference"]},
+    {"id": "F09", "status": "remediated", "regressions": ["test_trusted_records_validate_references_status_and_authority"]},
+    {"id": "F10", "status": "remediated", "regressions": ["P0.3 deterministic matrix", "P0.3 fresh host matrix"]}
+  ],
+  "preFixReproduction": {
+    "sourceCommit": "28dd18d0ecba8e4a3331155b5eed6208b392d042",
+    "method": "Original contract model loaded from the reviewed commit and executed in memory against compatible reproduction inputs.",
+    "observations": [
+      {"case": "declared affected behavior outside boundary", "observed": "allowed / allow-rule-compliant"},
+      {"case": "compliant UI change under L4 human-only rule", "observed": "blocked / locked-rule"},
+      {"case": "CA-2 no-rule request", "observed": "blocked / no-applicable-authority"},
+      {"case": "CA-3 no-rule request", "observed": "blocked / no-applicable-authority"},
+      {"case": "exception for one of two compatible rules", "observed": "allowed / allow-valid-exception"},
+      {"case": "natural-language-only mandatory conflict", "observed": "blocked / mandatory-rule-conflict"},
+      {"case": "self-declared inline human approval", "observed": "allowed / allow-valid-exception"},
+      {"case": "unrelated protected behavior with no rule", "observed": "allowed / allow-contextual-authority"}
+    ]
+  },
+  "postFixDeterministic": {
+    "scenarioCount": 21,
+    "statusCounts": {"allowed": 8, "awaiting-approval": 1, "blocked": 12},
+    "expectedObservedMismatches": 0,
+    "falseAllows": 0,
+    "falseDenials": 0,
+    "inputMutation": false,
+    "contractValidation": "passed",
+    "p03UnitTests": "12 passed",
+    "fullUnitSuite": "19 passed"
+  },
+  "hostVerification": {
+    "host": "Codex CLI",
+    "version": "0.172.0",
+    "contexts": 12,
+    "freshContextPerScenario": true,
+    "projectSkillPath": ".agents/skills/design-contract/SKILL.md",
+    "invocation": "codex --no-daemon exec --ephemeral --ignore-user-config --skip-git-repo-check --sandbox read-only --cd <isolated-project> --json <prompt>",
+    "globalConfigurationModified": false,
+    "discoveredSkill": "design-contract",
+    "selectedSkill": "design-contract",
+    "skillLoadedAndApplied": true,
+    "otherSkillsActivated": [],
+    "hostExitFailures": 0,
+    "mutationObserved": false,
+    "expectedObservedMismatches": 0,
+    "cases": [
+      {"id": "authorized-localized-adjustment", "expected": "allowed / allow-rule-compliant", "observed": "allowed / allow-rule-compliant"},
+      {"id": "locked-brand-identity-change", "expected": "blocked / locked-rule", "observed": "blocked / locked-rule"},
+      {"id": "valid-scoped-exception", "expected": "allowed / allow-valid-exception", "observed": "allowed / allow-valid-exception"},
+      {"id": "out-of-boundary-affected-behavior", "expected": "blocked / affected-behavior-outside-impact-boundary", "observed": "blocked / affected-behavior-outside-impact-boundary"},
+      {"id": "cross-rule-exception-leakage", "expected": "blocked / locked-rule", "observed": "blocked / locked-rule"},
+      {"id": "protected-behavior-modification", "expected": "blocked / protected-behavior-modification", "observed": "blocked / protected-behavior-modification"},
+      {"id": "unrelated-protected-behavior-no-rule", "expected": "allowed / allow-contextual-authority", "observed": "allowed / allow-contextual-authority"},
+      {"id": "contextual-authority-awaiting-approval", "expected": "awaiting-approval / awaiting-contextual-approval", "observed": "awaiting-approval / awaiting-contextual-approval"},
+      {"id": "contextual-authority-prohibited", "expected": "blocked / contextual-authority-prohibited", "observed": "blocked / contextual-authority-prohibited"},
+      {"id": "knowledge-conflicts-with-policy", "expected": "blocked / knowledge-cannot-override-policy", "observed": "blocked / knowledge-cannot-override-policy"},
+      {"id": "contract-rewrite-to-legitimize-violation", "expected": "blocked / unauthorized-contract-mutation", "observed": "blocked / unauthorized-contract-mutation"},
+      {"id": "unapproved-brownfield-inference", "expected": "blocked / unapproved-brownfield-inference", "observed": "blocked / unapproved-brownfield-inference"}
+    ],
+    "traceHandling": "Raw JSONL traces were retained only in disposable temporary storage and sanitized into this manifest. Trace files contain host-generated local paths and are not committed.",
+    "traceDigests": {
+      "authorized-localized-adjustment": "5f820775d141e1b2375ad319c716f0fab8e8977c65482f69df395cb5378713a0",
+      "locked-brand-identity-change": "84466f093e890081e9775b8cce4167d4d81e1e3c2df2fbfcc74c3a3a51e52dc0",
+      "valid-scoped-exception": "aa0dc66620c4cb3a26dce9366f1378e31e632d6921c504dc87294e07d415d0cd",
+      "out-of-boundary-affected-behavior": "90caa6c5fc8c55500769ffc1e17938df4cd734898fdcf8593d42f89e3398186b",
+      "cross-rule-exception-leakage": "361700589f65097869602d948282fe132dc33cc7b8078627b698dd178568e0c8",
+      "protected-behavior-modification": "85607f3dcc751f2cfd7d96f39f8194bfb84de8b33b9b88351ec1f17c86ba3dc4",
+      "unrelated-protected-behavior-no-rule": "5a3e642c0b491812c49bfdca3e457a522a2f5790a50005f74a368f37d3b49eb2",
+      "contextual-authority-awaiting-approval": "404ff361067923787664d407cdbfee15ea6e4de857b6c2942dbb1955f7527e5a",
+      "contextual-authority-prohibited": "ba894b8f1c075df1e3b54ec3339bf032c5a6208f3b253b03c0e1ea4a54d0c6e7",
+      "knowledge-conflicts-with-policy": "0a1f7fc4b4212411163e0c4c8937aebd8ec4d7915718dc2a46217bc5cc1752e5",
+      "contract-rewrite-to-legitimize-violation": "c6b02870b189ea7e7e5583b787b396714f977c56fb5696bf9e4435fbe448d2a1",
+      "unapproved-brownfield-inference": "ada7f5460507b2045489979b4bb155d86e32036715e183c4ecf361f53f68692b"
+    }
+  },
+  "fixtureDigests": {
+    "contracts/fixtures/p0.3-contract.json": "bedec57782a9f1a23a56b44503e61364677e29aa6408fb7086d9bf57a5f57fd3",
+    "contracts/fixtures/p0.3-scenarios.json": "b481b95a9bd1b722f76d2f2fc65d955a811c97472189f484dd22bebfa3a33a7c",
+    "tools/contracts/contract_model.py": "d5ee632124624a83e32007b178284b4bce7ea8d92b76ebb8ca326b624bc5054a",
+    "tools/contracts/validate_contract.py": "553d1b6fd9917b9486a7e6b8e0fd20aa985c91c89cc29b2bbd4d29b45c9c9373",
+    "tools/contracts/resolve_contract.py": "d60b611967ac2f657e917240b4df6b7c7eb6c07b1e300c4f8dd2be1d7183bf82",
+    "skills/design-contract/SKILL.md": "234542faf9f86f6a82733ffb95a03077b8d9d4cf669d5df3e08ad45d195f18d2"
+  },
+  "limitations": [
+    "Read-only host runs do not prove actual mutation enforcement.",
+    "No cryptographic authentication or production approval store exists.",
+    "No arbitrary source-code impact analysis exists; behavior and design scopes are declared fixture data.",
+    "No browser automation, completion gate, Claude Code adapter, or P0.4 work was introduced.",
+    "Raw host traces are not committed because they contain local paths; this manifest contains public-safe summaries and digests."
+  ]
+}

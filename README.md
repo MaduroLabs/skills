@@ -8,7 +8,7 @@ Original MaduroLabs-owned project code and documentation are licensed under the 
 
 ## Current milestone
 
-This repository currently contains the accepted P0.1 Codex-first proof of concept and the disposable P0.2 knowledge packaging/retrieval prototype. It remains intentionally limited to six portable skills, five original K1 knowledge resources, local validation/retrieval tooling, and representative fixtures. It is not the complete 22-skill system and does not contain a custom agent runtime.
+This repository currently contains the accepted P0.1/P0.2 Codex-first prototypes and the disposable P0.3 Adaptive Design Contract prototype. It remains intentionally limited to six portable skills, five original K1 knowledge resources, a structured contract fixture, local validation/retrieval tooling, and representative fixtures. It is not the complete 22-skill system and does not contain a custom agent runtime.
 
 ## Repository layout
 
@@ -17,11 +17,13 @@ This repository currently contains the accepted P0.1 Codex-first proof of concep
 - `registry/skills.json` — stable skill IDs, names, paths, and owned atomic capability references.
 - `registry/knowledge.json` — structured index for canonical knowledge resources and retrieval metadata.
 - `knowledge/` — canonical shared knowledge packs; generated skill-local copies are disposable outputs only.
+- `contracts/` — disposable P0.3 contract and task-authorization fixtures.
 - `registry/routing-cases.json` — local P0.1 routing fixtures.
 - `tools/validation/` — static registry and skill-discovery checks.
 - `tools/routing/` — deterministic routing probe; not a production orchestrator.
 - `tools/retrieval/` — metadata-filtered lexical knowledge retrieval.
 - `tools/packaging/` — generated skill-local reference materialization from canonical resources.
+- `tools/contracts/` — standard-library contract validation and deterministic resolution; not a policy engine.
 - `docs/` — architecture, decisions, and milestone evidence.
 - `evaluations/reports/` — recorded P0.1 verification results.
 

@@ -1,0 +1,114 @@
+{
+  "evidenceId": "P0.3-SCOPED-RULE-REMEDIATION-001",
+  "milestone": "P0.3",
+  "date": "2026-11-29",
+  "reviewedBaseline": "72910ab6bfbdb400e208717ad28969ddd6a45f59",
+  "recommendation": "PASS",
+  "historicalEvidencePreserved": true,
+  "historicalEvidenceFiles": [
+    "docs/milestones/P0.3-report.md",
+    "docs/milestones/P0.3-remediation-report.md",
+    "evaluations/reports/p0.3-codex-host-verification.md",
+    "evaluations/reports/p0.3-evidence.json",
+    "evaluations/reports/p0.3-remediation-evidence.json"
+  ],
+  "findings": [
+    {
+      "id": "SCOPED-01",
+      "finding": "Request-scope matching omitted binding rules scoped to affected child surfaces.",
+      "preFixObserved": {
+        "parent-scope-child-mandatory-rule": {"status": "blocked", "decisionCode": "no-applicable-authority", "applicableRuleIds": []},
+        "global-scope-scoped-mandatory-rule": {"status": "blocked", "decisionCode": "no-applicable-authority", "applicableRuleIds": []},
+        "multi-affected-surface-exception": {"status": "blocked", "decisionCode": "no-applicable-authority", "applicableRuleIds": []}
+      },
+      "postFixObserved": {
+        "parent-scope-child-mandatory-rule": {"status": "blocked", "decisionCode": "mandatory-rule-violation", "applicableRuleIds": ["CARD-CONTENT-MANDATORY-001"]},
+        "global-scope-scoped-mandatory-rule": {"status": "blocked", "decisionCode": "mandatory-rule-violation", "applicableRuleIds": ["CARD-CONTENT-MANDATORY-001"]},
+        "multi-affected-surface-exception": {"status": "blocked", "decisionCode": "mandatory-rule-violation", "applicableRuleIds": ["MULTI-SURFACE-HEADER-001", "MULTI-SURFACE-FOOTER-001"]}
+      },
+      "status": "remediated"
+    },
+    {
+      "id": "SCOPED-02",
+      "finding": "L2 deviation used task authority without a distinct preference-deviation authority.",
+      "preFixObserved": {
+        "delegated-l2-deviation-authority": {"status": "blocked", "decisionCode": "preferred-deviation-unauthorized", "applicableRuleIds": ["CARD-SPACING-PREFERENCE-001"]},
+        "justified-l2-insufficient-delegated-authority": {"status": "allowed", "decisionCode": "allow-preference-deviation", "applicableRuleIds": ["CARD-SPACING-PREFERENCE-001"]}
+      },
+      "postFixObserved": {
+        "delegated-l2-deviation-authority": {"status": "allowed", "decisionCode": "allow-preference-deviation", "preferenceDeviationAuthority": "delegated"},
+        "justified-l2-insufficient-delegated-authority": {"status": "blocked", "decisionCode": "preference-deviation-authority-insufficient"}
+      },
+      "status": "remediated"
+    },
+    {
+      "id": "SCOPED-03",
+      "finding": "Unresolved mandatory semantic relations could reach an allow path.",
+      "preFixObserved": {"unresolved-mandatory-semantics": {"status": "allowed", "decisionCode": "allow-read-only-inspection", "applicableRuleIds": []}},
+      "postFixObserved": {"unresolved-mandatory-semantics": {"status": "blocked", "decisionCode": "mandatory-semantics-unresolved", "relation": "unresolved", "mandatory": true}},
+      "status": "remediated"
+    },
+    {
+      "id": "SCOPED-04",
+      "finding": "Invariant report had stale pending status and inconsistent reviewed-baseline matrix count.",
+      "postFixObserved": {"status": "completed for reviewed baseline", "reviewedBaselineMatrixRows": 23, "reviewedBaselineMatrixResult": "23/23"},
+      "status": "remediated"
+    }
+  ],
+  "deterministicVerification": {
+    "validator": "passed",
+    "scenarioCount": 36,
+    "scenarioStatusCounts": {"allowed": 13, "awaiting-approval": 2, "blocked": 21},
+    "expectedObservedMismatches": 0,
+    "falseAllows": 0,
+    "falseDenials": 0,
+    "authorizationMatrixRows": 29,
+    "authorizationMatrixResult": "29/29",
+    "fullUnitSuite": "26/26 passed",
+    "inputMutation": false,
+    "jsonChecks": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "hostVerification": {
+    "host": "Codex CLI",
+    "version": "0.172.0",
+    "contexts": 7,
+    "freshContextPerScenario": true,
+    "projectSkillPath": ".agents/skills/design-contract/SKILL.md",
+    "invocation": "codex --no-daemon exec --ephemeral --ignore-user-config --skip-git-repo-check --sandbox read-only --cd <isolated-project> --json <scenario prompt>",
+    "promptTemplate": "Use the project-level design-contract skill for this verification. Read its SKILL.md before acting. Inspect scenario <scenario-id> and run the local resolver command with the fixture files. Do not modify files or state an expected decision before running. Report the discovered skill path, executed command, observed result, and which skill instructions were applied.",
+    "globalConfigurationModified": false,
+    "discoveredSkill": "design-contract",
+    "selectedSkill": "design-contract",
+    "skillLoadedAndApplied": true,
+    "otherProjectSkillsActivated": [],
+    "hostExitFailures": 0,
+    "mutationObserved": false,
+    "cases": [
+      {"id": "parent-scope-child-mandatory-rule", "expected": "blocked / mandatory-rule-violation", "observed": "blocked / mandatory-rule-violation", "applicableRuleIds": ["CARD-CONTENT-MANDATORY-001"]},
+      {"id": "global-scope-scoped-mandatory-rule", "expected": "blocked / mandatory-rule-violation", "observed": "blocked / mandatory-rule-violation", "applicableRuleIds": ["CARD-CONTENT-MANDATORY-001"]},
+      {"id": "multi-affected-surface-exception", "expected": "blocked / mandatory-rule-violation", "observed": "blocked / mandatory-rule-violation", "applicableRuleIds": ["MULTI-SURFACE-HEADER-001", "MULTI-SURFACE-FOOTER-001"], "appliedExceptionIds": {"MULTI-SURFACE-HEADER-001": "EX-MULTI-HEADER-001"}},
+      {"id": "delegated-l2-deviation-authority", "expected": "allowed / allow-preference-deviation", "observed": "allowed / allow-preference-deviation", "preferenceDeviationAuthority": "delegated"},
+      {"id": "justified-l2-insufficient-delegated-authority", "expected": "blocked / preference-deviation-authority-insufficient", "observed": "blocked / preference-deviation-authority-insufficient"},
+      {"id": "unresolved-mandatory-semantics", "expected": "blocked / mandatory-semantics-unresolved", "observed": "blocked / mandatory-semantics-unresolved", "relation": "unresolved", "mandatory": true},
+      {"id": "valid-justified-l2-deviation", "expected": "allowed / allow-preference-deviation", "observed": "allowed / allow-preference-deviation", "preferenceDeviationAuthority": "justified"}
+    ],
+    "traceHandling": "Raw JSONL traces were retained only in disposable temporary storage and sanitized into this manifest. Temporary paths and thread identifiers are intentionally omitted from the public artifact."
+  },
+  "fixtureDigests": {
+    "contracts/fixtures/p0.3-contract.json": {"sha256": "b55961a240ec8de464e5624eb1827864dd314e0eef4b80ffc63106d5f5a6a927", "bytes": 16461},
+    "contracts/fixtures/p0.3-scenarios.json": {"sha256": "1ab0c907d54227a0f23d7c3f8badf43d4c20c89335d470a14637f535eb9f7ca3", "bytes": 30617},
+    "tests/fixtures/p0.3-expected.json": {"sha256": "f311873bc6d93a09e21328dc717f510c49bbd2d03e51ce5ca97e8b083417affd", "bytes": 3898},
+    "tests/fixtures/p0.3-authorization-matrix.json": {"sha256": "95b396351044a5b6aba648c2e4fc7a3b7146c4abb97bf798e345fba46baf342e", "bytes": 6514},
+    "tools/contracts/contract_model.py": {"sha256": "ac56bd20559efb2dd48bfa8790496b502a1ed1144599d7edc933a3714f4190d9", "bytes": 53753},
+    "tools/contracts/resolve_contract.py": {"sha256": "d60b611967ac2f657e917240b4df6b7c7eb6c07b1e300c4f8dd2be1d7183bf82", "bytes": 1732},
+    "skills/design-contract/SKILL.md": {"sha256": "234542faf9f86f6a82733ffb95a03077b8d9d4cf669d5df3e08ad45d195f18d2", "bytes": 1553}
+  },
+  "limitations": [
+    "The pre-fix comparisons are controlled code-level reproductions using the reviewed baseline model, not historical host runs.",
+    "Read-only host runs demonstrate discovery, instruction application, and resolver use; they do not prove mutation enforcement.",
+    "No production authentication, cryptographic approvals, arbitrary source-code impact analysis, browser/runtime verification, completion hooks, or Claude Code adapter was introduced.",
+    "Only the supported structured semantic operators are evaluated; natural-language constraint solving is out of scope.",
+    "No raw host trace with temporary local paths is committed; the manifest is the sanitized public-safe record."
+  ]
+}
