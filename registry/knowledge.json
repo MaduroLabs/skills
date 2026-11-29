@@ -2,6 +2,12 @@
   "schemaVersion": "0.1",
   "indexId": "KNOWLEDGE-INDEX-P0.2",
   "version": "0.1.0",
+  "projectLicense": {
+    "spdxId": "MIT",
+    "copyright": "Copyright (c) 2026 MaduroLabs",
+    "scope": "original MaduroLabs-owned project code and documentation where MaduroLabs is the appropriate copyright holder",
+    "thirdPartyMaterial": "Retains separate license, attribution, and notice requirements"
+  },
   "retrieval": {
     "strategy": "metadata-filter-then-lexical",
     "contentLoading": "selected-resources-only",
@@ -19,7 +25,7 @@
       "summary": "Grid, typographic hierarchy, direct labeling, and restrained expressive devices for content-led interfaces.",
       "applicability": {"include": ["documentation", "editorial", "content-led dashboard"], "exclude": ["blind style imitation", "identity replacement without authorization"]},
       "keywords": ["swiss", "grid", "typography", "hierarchy", "alignment", "editorial", "content-led"],
-      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "licenseStatus": "repository-license-deferred"},
+      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "license": "MIT", "copyright": "Copyright (c) 2026 MaduroLabs", "licenseStatus": "approved-for-original-maduro-labs-material"},
       "resourceRefs": ["knowledge/design-packs/swiss-design-pack.md"]
     },
     {
@@ -31,7 +37,7 @@
       "summary": "Assertive contrast, visible structure, tactile affordances, and bounded expressive devices.",
       "applicability": {"include": ["expressive product UI", "campaign surfaces", "high-signal actions"], "exclude": ["automatic black borders everywhere", "readability or accessibility compromise"]},
       "keywords": ["neo-brutalism", "contrast", "border", "shadow", "tactile", "expressive", "focus"],
-      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "licenseStatus": "repository-license-deferred"},
+      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "license": "MIT", "copyright": "Copyright (c) 2026 MaduroLabs", "licenseStatus": "approved-for-original-maduro-labs-material"},
       "resourceRefs": ["knowledge/design-packs/neo-brutalism-design-pack.md"]
     },
     {
@@ -43,7 +49,7 @@
       "summary": "Operational scanability, status, priorities, filters, detail transitions, and resilient data states.",
       "applicability": {"include": ["monitoring", "operations", "analytics", "multi-task workspace"], "exclude": ["marketing-only landing page composition"]},
       "keywords": ["dashboard", "workspace", "status", "filters", "table", "alerts", "loading", "empty", "error", "recovery"],
-      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "licenseStatus": "repository-license-deferred"},
+      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "license": "MIT", "copyright": "Copyright (c) 2026 MaduroLabs", "licenseStatus": "approved-for-original-maduro-labs-material"},
       "resourceRefs": ["knowledge/product-archetypes/dashboard-product-archetype-pack.md"]
     },
     {
@@ -55,7 +61,7 @@
       "summary": "Semantic HTML, native controls, CSS layout, resilient state communication, and browser-first verification boundaries.",
       "applicability": {"include": ["HTML", "CSS", "JavaScript", "web platform"], "exclude": ["framework-specific claim without validation", "browser verification claim without runtime evidence"]},
       "keywords": ["web", "html", "css", "javascript", "semantic", "native controls", "responsive", "browser", "keyboard"],
-      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "licenseStatus": "repository-license-deferred"},
+      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "license": "MIT", "copyright": "Copyright (c) 2026 MaduroLabs", "licenseStatus": "approved-for-original-maduro-labs-material"},
       "resourceRefs": ["knowledge/technology-packs/web-platform-technology-pack.md"]
     },
     {
@@ -67,7 +73,7 @@
       "summary": "Contextual signals for hierarchy, repeated emphasis, readability, decorative repetition, and evidence-backed review.",
       "applicability": {"include": ["anti-slop review", "typography review", "visual hierarchy review"], "exclude": ["automatic blacklist", "single-style conformity scoring"]},
       "keywords": ["anti-slop", "typography", "hierarchy", "uppercase", "line length", "contrast", "decoration", "repetition", "context"],
-      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "licenseStatus": "repository-license-deferred"},
+      "provenance": {"type": "original-synthesis", "source": "MaduroLabs P0.2", "sourceVersion": "0.1.0", "externalSources": [], "license": "MIT", "copyright": "Copyright (c) 2026 MaduroLabs", "licenseStatus": "approved-for-original-maduro-labs-material"},
       "resourceRefs": ["knowledge/anti-patterns/typography-visual-hierarchy.md"]
     }
   ]

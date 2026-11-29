@@ -2,6 +2,10 @@
 
 An open-source design-engineering skillset for coding agents: intentional design, user-centered UX, adaptive design contracts, anti-slop, and evidence-based UI verification.
 
+## License
+
+Original MaduroLabs-owned project code and documentation are licensed under the [MIT License](LICENSE). Copyright (c) 2026 MaduroLabs, where MaduroLabs is the appropriate copyright holder. Any third-party material added in the future remains subject to its own license, attribution, and notice requirements.
+
 ## Current milestone
 
 This repository currently contains the accepted P0.1 Codex-first proof of concept and the disposable P0.2 knowledge packaging/retrieval prototype. It remains intentionally limited to six portable skills, five original K1 knowledge resources, local validation/retrieval tooling, and representative fixtures. It is not the complete 22-skill system and does not contain a custom agent runtime.

@@ -26,9 +26,9 @@ The portable markdown entrypoints have not been invoked by a second host. Host-s
 
 The prototype can identify registry references and fixture-declared missing capabilities. It does not prove semantic code impact boundaries, authorization enforcement, stale evidence invalidation, session recovery, or dependency completeness for the full 22-skill system.
 
-## UA-007 — Version and licensing policy
+## UA-007 — Version and upstream policy
 
-Node/TypeScript, browser tooling, package versions, repository license, and upstream pinning remain open decisions. P0.1 intentionally adds no third-party material.
+Node/TypeScript, browser tooling, package versions, and upstream pinning remain open decisions. The repository license is now approved as MIT for original MaduroLabs-owned project code and documentation where MaduroLabs is the appropriate copyright holder. P0.1/P0.2 intentionally added no third-party material.
 
 ## UA-008 — Production taxonomy completeness
 
