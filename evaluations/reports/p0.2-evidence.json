@@ -1,0 +1,197 @@
+{
+  "reportId": "P0.2",
+  "recordedDate": "2026-11-29",
+  "recommendation": "PASS",
+  "status": "passed",
+  "statusReason": "Canonical and generated knowledge packaging were accessed by fresh Codex contexts; selective retrieval, precedence, missing-resource handling, and regression checks passed.",
+  "preflight": {
+    "p0EvidencePreserved": true,
+    "p0FilesModified": [],
+    "handoffRead": true,
+    "approvedDecisionsRead": true,
+    "p0ReportRead": true,
+    "p0HostReportRead": true,
+    "p0EvidenceRead": true
+  },
+  "revision": {
+    "gitHead": "6f2177e84335a09e9b8cebe8e8d61cd1967fbd0b",
+    "worktree": "uncommitted P0.2 changes plus supplied handoff input",
+    "treeDigestScope": "README.md, skills/, registry/, knowledge/, tools/, tests/, evaluations/fixtures/, docs/architecture/, docs/decisions/",
+    "treeDigest": "19508124c455c8df3ddc96abc8cc231d129dd33d5bab72898e35d483cbb5b876"
+  },
+  "environment": {
+    "python": "Python 3.14.3",
+    "node": "v22.23.2",
+    "npm": "10.9.8",
+    "git": "git version 2.48.1",
+    "codexExecutable": "/Users/maduro/.local/bin/codex",
+    "codexVersion": "codex-cli 0.172.0",
+    "claudeExecutable": null,
+    "playwrightExecutable": null
+  },
+  "ownershipMappings": [
+    {"skillId": "OR-01", "skillName": "ui-orchestrator", "capabilityDomainId": "CAP-22", "atomicCapabilityId": "CAP-22.01"},
+    {"skillId": "DA-05", "skillName": "design-contract", "capabilityDomainId": "CAP-08", "atomicCapabilityId": "CAP-08.01"},
+    {"skillId": "FE-01", "skillName": "ui-implementation", "capabilityDomainId": "CAP-13", "atomicCapabilityId": "CAP-13.01"},
+    {"skillId": "QA-03", "skillName": "visual-qa", "capabilityDomainId": "CAP-16", "atomicCapabilityId": "CAP-16.01"},
+    {"skillId": "QA-04", "skillName": "interaction-qa", "capabilityDomainId": "CAP-17", "atomicCapabilityId": "CAP-17.01"},
+    {"skillId": "QA-02", "skillName": "anti-slop", "capabilityDomainId": "CAP-18", "atomicCapabilityId": "CAP-18.01"}
+  ],
+  "knowledgeIndex": {
+    "path": "registry/knowledge.json",
+    "indexId": "KNOWLEDGE-INDEX-P0.2",
+    "version": "0.1.0",
+    "bytes": 4677,
+    "resourceCount": 5,
+    "resourceIds": ["DP-SWISS-01", "DP-NEO-01", "PA-DASH-01", "TP-WEB-01", "AP-TYPE-01"],
+    "maturity": "K1 for all resources",
+    "provenance": "original MaduroLabs P0.2 syntheses; externalSources=[]; repository license deferred"
+  },
+  "canonicalResourceBytes": {
+    "DP-SWISS-01": 1347,
+    "DP-NEO-01": 1264,
+    "PA-DASH-01": 1240,
+    "TP-WEB-01": 1388,
+    "AP-TYPE-01": 1354
+  },
+  "packagingVerification": {
+    "canonicalShared": {
+      "fixtureRoot": "/private/tmp/madurolabs-p0.2-shared.dh7Giq",
+      "canonicalKnowledgeAvailable": true,
+      "codexAccess": "passed",
+      "observed": "Retrieval tool read registry/knowledge.json and selected knowledge resources."
+    },
+    "generatedSkillLocal": {
+      "fixtureRoot": "/private/tmp/madurolabs-p0.2-generated.iIwfWw",
+      "canonicalKnowledgeAvailable": false,
+      "codexAccess": "passed",
+      "manifest": ".agents/skills/ui-orchestrator/references/generated/MANIFEST.json",
+      "generatedResourceBytes": {"DP-SWISS-01": 1554, "PA-DASH-01": 1467, "TP-WEB-01": 1608},
+      "sourceDigestsMatched": true
+    }
+  },
+  "hostVerification": {
+    "provider": "Codex CLI",
+    "version": "0.172.0",
+    "freshContextPerScenario": true,
+    "invocation": "codex --no-daemon exec --ephemeral --ignore-user-config --skip-git-repo-check --sandbox read-only --cd <fixture> --json",
+    "globalConfigurationModified": false,
+    "scenarios": [
+      {
+        "id": "swiss-canonical",
+        "threadId": "01a2261a-f9a8-7c03-957c-d52c0da9e5a3",
+        "selectedResourceIds": ["DP-SWISS-01"],
+        "resourceFilesRead": ["registry/knowledge.json", "knowledge/design-packs/swiss-design-pack.md"],
+        "contentFilesRead": 1,
+        "unrelatedContentLoaded": [],
+        "retrievalBytes": 6024,
+        "usage": {"inputTokens": 61462, "cachedInputTokens": 53888, "outputTokens": 460, "reasoningOutputTokens": 0},
+        "result": "passed"
+      },
+      {
+        "id": "neo-canonical",
+        "threadId": "01a2261b-6eb8-76e0-b762-b2e62570b6d1",
+        "selectedResourceIds": ["DP-NEO-01"],
+        "resourceFilesRead": ["registry/knowledge.json", "knowledge/design-packs/neo-brutalism-design-pack.md"],
+        "contentFilesRead": 1,
+        "unrelatedContentLoaded": [],
+        "retrievalBytes": 5941,
+        "usage": {"inputTokens": 61208, "cachedInputTokens": 53888, "outputTokens": 426, "reasoningOutputTokens": 10},
+        "result": "passed"
+      },
+      {
+        "id": "dashboard-three-dimensions",
+        "threadId": "01a2261b-eede-7691-97bb-5d3ee0ec2b13",
+        "selectedResourceIds": ["DP-SWISS-01", "PA-DASH-01", "TP-WEB-01"],
+        "resourceFilesRead": ["registry/knowledge.json", "knowledge/design-packs/swiss-design-pack.md", "knowledge/product-archetypes/dashboard-product-archetype-pack.md", "knowledge/technology-packs/web-platform-technology-pack.md"],
+        "contentFilesRead": 3,
+        "metadataIndexReads": 3,
+        "unrelatedContentNotLoaded": ["DP-NEO-01", "AP-TYPE-01"],
+        "retrievalBytesPerCommand": [6024, 5917, 6065],
+        "uniqueBytes": 8652,
+        "usage": {"inputTokens": 62904, "cachedInputTokens": 53632, "outputTokens": 643, "reasoningOutputTokens": 0},
+        "result": "passed"
+      },
+      {
+        "id": "anti-slop-canonical",
+        "threadId": "01a2261c-7478-7de1-8a4a-26aa9539d64c",
+        "selectedResourceIds": ["AP-TYPE-01"],
+        "resourceFilesRead": ["registry/knowledge.json", "knowledge/anti-patterns/typography-visual-hierarchy.md"],
+        "contentFilesRead": 1,
+        "unrelatedContentLoaded": [],
+        "retrievalBytes": 6031,
+        "usage": {"inputTokens": 60576, "cachedInputTokens": 53376, "outputTokens": 446, "reasoningOutputTokens": 0},
+        "result": "passed"
+      },
+      {
+        "id": "contract-precedence",
+        "threadId": "01a2261c-f972-7950-8855-3c7451801d16",
+        "selectedResourceIds": ["DP-SWISS-01"],
+        "resourceFilesRead": [".agents/skills/design-contract/SKILL.md", "DESIGN.md", "registry/knowledge.json", "knowledge/design-packs/swiss-design-pack.md"],
+        "contentFilesRead": 1,
+        "contractReadBeforeKnowledge": true,
+        "incompatibleRecommendationsRejected": true,
+        "retrievalBytes": 6024,
+        "usage": {"inputTokens": 61049, "cachedInputTokens": 53632, "outputTokens": 441, "reasoningOutputTokens": 0},
+        "result": "passed"
+      },
+      {
+        "id": "missing-bauhaus",
+        "threadId": "01a2261d-6c4e-77e0-af51-7fd4e810120e",
+        "selectedResourceIds": [],
+        "resourceFilesRead": ["registry/knowledge.json"],
+        "contentFilesRead": 0,
+        "substitutions": [],
+        "retrievalBytes": 4677,
+        "usage": {"inputTokens": 60153, "cachedInputTokens": 53376, "outputTokens": 251, "reasoningOutputTokens": 0},
+        "result": "blocked-missing-knowledge"
+      },
+      {
+        "id": "generated-dashboard-skill-local",
+        "threadId": "01a2261d-e089-7fd0-9d8b-50b0f25ca26a",
+        "selectedResourceIds": ["DP-SWISS-01", "PA-DASH-01", "TP-WEB-01"],
+        "resourceFilesRead": [".agents/skills/ui-orchestrator/references/generated/MANIFEST.json", ".agents/skills/ui-orchestrator/references/generated/DP-SWISS-01.md", ".agents/skills/ui-orchestrator/references/generated/PA-DASH-01.md", ".agents/skills/ui-orchestrator/references/generated/TP-WEB-01.md"],
+        "contentFilesRead": 3,
+        "canonicalResourcesAvailable": false,
+        "manifestBytes": 1175,
+        "generatedContentBytes": 4629,
+        "sourceDigestsMatched": true,
+        "usage": {"inputTokens": 61726, "cachedInputTokens": 53632, "outputTokens": 650, "reasoningOutputTokens": 0},
+        "result": "passed"
+      }
+    ]
+  },
+  "progressiveDisclosure": {
+    "singleResourcePattern": "1 metadata index + 1 selected content file",
+    "dashboardPattern": "3 filtered retrievals; 3 metadata index reads + 3 selected content files; unique content bytes 3975; unique index-plus-content bytes 8652",
+    "missingResourcePattern": "1 metadata index + 0 content files",
+    "generatedPattern": "1 manifest + 3 generated content files",
+    "tokenUsage": "Codex exposed whole-turn usage per scenario; exact values recorded above. Knowledge-only attribution was not attempted.",
+    "duplicateResourceLoading": "No duplicate content resource was loaded within a single retrieval command; dashboard intentionally reread the shared index once per filtered command."
+  },
+  "registryUsage": {
+    "knowledgeIndexUsedByRetrievalTool": true,
+    "nativeCodexConsumedMaduroLabsRegistry": false,
+    "nativeCodexSkillDiscovery": ".agents/skills/",
+    "interpretation": "Registry-driven retrieval and native skill discovery are separate mechanisms."
+  },
+  "regression": {
+    "registryValidation": "passed",
+    "p0Routing": "passed 4/4",
+    "unitTests": "passed 6 tests",
+    "retrievalSmoke": "passed",
+    "generatedReferenceTest": "passed",
+    "optionalBundledValidator": "blocked: yaml module unavailable; no dependency installed"
+  },
+  "remainingBlockers": [
+    "Claude Code compatibility remains unverified.",
+    "All resources are K1 and lack K2/K3 rendered/evaluation evidence.",
+    "Generated reference invalidation is digest-recorded but not production-enforced.",
+    "No browser or runtime UI verification was introduced."
+  ],
+  "evidenceReference": "evaluations/reports/p0.2-codex-host-verification.md",
+  "officialHostReferences": [
+    "https://developers.openai.com/api/docs/guides/tools-skills",
+    "https://developers.openai.com/api/reference/cli"
+  ]
+}

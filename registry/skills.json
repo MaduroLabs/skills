@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "0.2",
+  "derivedFrom": "registry/capabilities.json",
+  "idNamespace": "GROUP-NN",
+  "skills": [
+    {"id": "OR-01", "name": "ui-orchestrator", "ownedAtomicCapabilityIds": ["CAP-22.01"], "path": "skills/ui-orchestrator/SKILL.md", "mode": "portable", "status": "prototype"},
+    {"id": "DA-05", "name": "design-contract", "ownedAtomicCapabilityIds": ["CAP-08.01"], "path": "skills/design-contract/SKILL.md", "mode": "portable", "status": "prototype"},
+    {"id": "FE-01", "name": "ui-implementation", "ownedAtomicCapabilityIds": ["CAP-13.01"], "path": "skills/ui-implementation/SKILL.md", "mode": "portable", "status": "prototype"},
+    {"id": "QA-03", "name": "visual-qa", "ownedAtomicCapabilityIds": ["CAP-17.01"], "path": "skills/visual-qa/SKILL.md", "mode": "portable", "status": "prototype"},
+    {"id": "QA-04", "name": "interaction-qa", "ownedAtomicCapabilityIds": ["CAP-18.01"], "path": "skills/interaction-qa/SKILL.md", "mode": "portable", "status": "prototype"},
+    {"id": "QA-02", "name": "anti-slop", "ownedAtomicCapabilityIds": ["CAP-16.01"], "path": "skills/anti-slop/SKILL.md", "mode": "portable", "status": "prototype"}
+  ]
+}
