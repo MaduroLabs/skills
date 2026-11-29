@@ -201,6 +201,18 @@ class P03AdaptiveContractTests(unittest.TestCase):
         self.assertIsNone(footer["exceptionId"])
         self.assertEqual(result["decisionCode"], "mandatory-rule-violation")
 
+    def test_global_rule_exception_requires_complete_surface_coverage(self):
+        partial = resolve("global-rule-partial-exception-coverage")
+        self.assertEqual(partial["status"], "blocked")
+        self.assertEqual(partial["decisionCode"], "invalid-exception")
+        self.assertEqual(partial["appliedExceptionIds"], {})
+        self.assertIn("every affected surface", " ".join(partial["reasons"]))
+
+        complete = resolve("valid-scoped-exception")
+        self.assertEqual(complete["status"], "allowed")
+        self.assertEqual(complete["decisionCode"], "allow-valid-exception")
+        self.assertEqual(complete["appliedExceptionId"], "EX-VALID-001")
+
     def test_l2_deviation_uses_preference_authority_not_mutation_authority(self):
         delegated = resolve("delegated-l2-deviation-authority")
         self.assertEqual(delegated["decisionCode"], "allow-preference-deviation")

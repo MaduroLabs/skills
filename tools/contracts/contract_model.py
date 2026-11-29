@@ -559,13 +559,14 @@ def _exception_for_rule(contract: dict[str, Any], request: dict[str, Any], rule:
     if exception.get("operation") != request.get("operation"):
         reasons.append("exception operation does not match request")
     affected_surfaces = request.get("affectedDesignSurfaces", [])
-    relevant_surfaces = [
+    governed_surfaces = [
         surface for surface in affected_surfaces
-        if (rule.get("scope") == "global" or within_boundary(surface, [rule.get("scope", "")]))
-        and (exception.get("scope") == "global" or within_boundary(surface, [exception.get("scope", "")]))
+        if rule.get("scope") == "global" or within_boundary(surface, [rule.get("scope", "")])
     ]
-    if not relevant_surfaces:
-        reasons.append("exception scope does not cover an affected surface governed by this rule")
+    if not governed_surfaces:
+        reasons.append("rule does not govern an affected surface")
+    elif not all(exception.get("scope") == "global" or within_boundary(surface, [exception.get("scope", "")]) for surface in governed_surfaces):
+        reasons.append("exception scope does not cover every affected surface governed by this rule")
     if approval is None:
         reasons.append("trusted approval is missing")
     else:
@@ -575,8 +576,8 @@ def _exception_for_rule(contract: dict[str, Any], request: dict[str, Any], rule:
             reasons.append("trusted approval authority is insufficient")
         if approval.get("ruleId") != rule.get("id") or approval.get("operation") != request.get("operation"):
             reasons.append("trusted approval does not match rule or operation")
-        if not any(approval.get("scope") == "global" or within_boundary(surface, [approval.get("scope", "")]) for surface in relevant_surfaces):
-            reasons.append("trusted approval scope does not cover an affected surface governed by this rule")
+        if not all(approval.get("scope") == "global" or within_boundary(surface, [approval.get("scope", "")]) for surface in governed_surfaces):
+            reasons.append("trusted approval scope does not cover every affected surface governed by this rule")
         approval_expires = _parse_timestamp(approval.get("expiresAt"))
         if approval_expires is None or evaluated is None or approval_expires <= evaluated:
             reasons.append("trusted approval is expired")

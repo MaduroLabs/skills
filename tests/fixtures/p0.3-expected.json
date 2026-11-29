@@ -34,5 +34,6 @@
   "multi-affected-surface-exception": {"status": "blocked", "decisionCode": "mandatory-rule-violation"},
   "delegated-l2-deviation-authority": {"status": "allowed", "decisionCode": "allow-preference-deviation"},
   "justified-l2-insufficient-delegated-authority": {"status": "blocked", "decisionCode": "preference-deviation-authority-insufficient"},
-  "unresolved-mandatory-semantics": {"status": "blocked", "decisionCode": "mandatory-semantics-unresolved"}
+  "unresolved-mandatory-semantics": {"status": "blocked", "decisionCode": "mandatory-semantics-unresolved"},
+  "global-rule-partial-exception-coverage": {"status": "blocked", "decisionCode": "invalid-exception"}
 }
