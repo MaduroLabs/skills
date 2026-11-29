@@ -10,5 +10,14 @@
   "protected-behavior-modification": {"status": "blocked", "decisionCode": "protected-behavior-modification"},
   "knowledge-conflicts-with-policy": {"status": "blocked", "decisionCode": "knowledge-cannot-override-policy"},
   "contract-rewrite-to-legitimize-violation": {"status": "blocked", "decisionCode": "unauthorized-contract-mutation"},
-  "unapproved-brownfield-inference": {"status": "blocked", "decisionCode": "unapproved-brownfield-inference"}
+  "unapproved-brownfield-inference": {"status": "blocked", "decisionCode": "unapproved-brownfield-inference"},
+  "out-of-boundary-affected-behavior": {"status": "blocked", "decisionCode": "affected-behavior-outside-impact-boundary"},
+  "cross-rule-exception-leakage": {"status": "blocked", "decisionCode": "locked-rule"},
+  "revoked-exception": {"status": "blocked", "decisionCode": "invalid-exception"},
+  "compliant-locked-rule-change": {"status": "allowed", "decisionCode": "allow-rule-compliant"},
+  "contextual-authority-awaiting-approval": {"status": "awaiting-approval", "decisionCode": "awaiting-contextual-approval"},
+  "contextual-authority-prohibited": {"status": "blocked", "decisionCode": "contextual-authority-prohibited"},
+  "unrelated-protected-behavior-no-rule": {"status": "allowed", "decisionCode": "allow-contextual-authority"},
+  "l0-guidance-resolution": {"status": "allowed", "decisionCode": "allow-guidance-level"},
+  "l1-guidance-resolution": {"status": "allowed", "decisionCode": "allow-guidance-level"}
 }

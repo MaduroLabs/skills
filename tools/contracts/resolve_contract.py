@@ -37,7 +37,7 @@ def main() -> int:
         print(f"{result.get('scenarioId', args.scenario)}: {result.get('status')} ({result.get('decisionCode')})")
         for reason in result.get("reasons", result.get("errors", [])):
             print(f"- {reason}")
-    return 0 if result.get("status") in {"allowed", "blocked"} else 1
+    return 0 if result.get("status") in {"allowed", "blocked", "awaiting-approval"} else 1
 
 
 if __name__ == "__main__":

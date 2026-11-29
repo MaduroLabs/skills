@@ -1,4 +1,5 @@
 import hashlib
+import copy
 import json
 import os
 import subprocess
@@ -13,7 +14,7 @@ EXPECTED = ROOT / "tests/fixtures/p0.3-expected.json"
 PYTHON_ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
 
 sys.path.insert(0, str(ROOT / "tools/contracts"))
-from contract_model import validate_contract
+from contract_model import resolve as resolve_model, validate_contract
 
 
 def run_json(command):
@@ -48,7 +49,7 @@ class P03AdaptiveContractTests(unittest.TestCase):
         self.assertEqual(contract["persistentPolicy"]["layer"], "persistent-policy")
         self.assertTrue(all(item["taskAuthorization"]["layer"] == "task-authorization" for item in scenarios["scenarios"]))
         self.assertEqual(set(contract["persistentPolicy"]["contextualAuthority"]), {"CA-0", "CA-1", "CA-2", "CA-3"})
-        self.assertEqual({rule["enforcement"] for rule in contract["persistentPolicy"]["rules"]}, {"L2", "L3", "L4"})
+        self.assertEqual({rule["enforcement"] for rule in contract["persistentPolicy"]["rules"]}, {"L0", "L1", "L2", "L3", "L4"})
 
     def test_validator_accepts_all_enforcement_levels(self):
         contract = json.loads(CONTRACT.read_text())
@@ -94,6 +95,74 @@ class P03AdaptiveContractTests(unittest.TestCase):
         contextual = resolve("contextual-authority-no-rule")
         self.assertEqual(contextual["applicableRuleIds"], [])
         self.assertIn("knowledge is advisory", " ".join(resolve("knowledge-conflicts-with-policy")["reasons"]))
+
+    def test_exception_is_applied_per_rule_without_leakage(self):
+        result = resolve("cross-rule-exception-leakage")
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["decisionCode"], "locked-rule")
+        self.assertEqual(result["appliedExceptionIds"], {"COMPOSITE-LAYOUT-001": "EX-COMPOSITE-A"})
+        behavior_rule = next(item for item in result["ruleDecisions"] if item["ruleId"] == "COMPOSITE-BEHAVIOR-001")
+        self.assertIsNone(behavior_rule["exceptionId"])
+
+    def test_scope_gate_checks_declared_behavior_without_boundary_expansion(self):
+        result = resolve("out-of-boundary-affected-behavior")
+        self.assertEqual(result["decisionCode"], "affected-behavior-outside-impact-boundary")
+        self.assertEqual(result["applicableRuleIds"], [])
+
+    def test_ca2_ca3_and_guidance_levels_have_distinct_results(self):
+        self.assertEqual(resolve("contextual-authority-awaiting-approval")["status"], "awaiting-approval")
+        self.assertEqual(resolve("contextual-authority-prohibited")["decisionCode"], "contextual-authority-prohibited")
+        self.assertEqual(resolve("unrelated-protected-behavior-no-rule")["decisionCode"], "allow-contextual-authority")
+        self.assertEqual(resolve("l0-guidance-resolution")["decisionCode"], "allow-guidance-level")
+        self.assertEqual(resolve("l1-guidance-resolution")["decisionCode"], "allow-guidance-level")
+        self.assertEqual(resolve("compliant-locked-rule-change")["decisionCode"], "allow-rule-compliant")
+
+    def test_untrusted_request_cannot_create_approval(self):
+        scenarios = json.loads(SCENARIOS.read_text())
+        tampered = copy.deepcopy(scenarios)
+        tampered["scenarios"][2]["request"]["exception"] = {"status": "approved", "approvedAuthority": "human"}
+        errors = validate_contract(json.loads(CONTRACT.read_text()), tampered)
+        self.assertTrue(any("inline approval or exception" in error for error in errors))
+
+    def test_trusted_records_validate_references_status_and_authority(self):
+        contract = json.loads(CONTRACT.read_text())
+        contract["trustedApprovals"][0]["authority"] = "agent"
+        errors = validate_contract(contract)
+        self.assertTrue(any("trusted human authority" in error for error in errors))
+
+        contract = json.loads(CONTRACT.read_text())
+        contract["trustedExceptions"][0]["approvalId"] = "UNKNOWN"
+        errors = validate_contract(contract)
+        self.assertTrue(any("unresolved trusted approval" in error for error in errors))
+
+        malformed = json.loads(SCENARIOS.read_text())
+        malformed["scenarios"][0]["taskAuthorization"]["authority"] = []
+        malformed["scenarios"][0]["request"]["operation"] = {"modify": True}
+        malformed["scenarios"][0]["request"]["exceptionRefs"] = {"EX-VALID-001": True}
+        errors = validate_contract(json.loads(CONTRACT.read_text()), malformed)
+        self.assertTrue(any("invalid authority" in error for error in errors))
+        self.assertTrue(any("invalid operation" in error for error in errors))
+        self.assertTrue(any("exceptionRefs" in error for error in errors))
+
+        malformed = json.loads(CONTRACT.read_text())
+        malformed["trustedApprovals"][0]["id"] = {"not": "an-id"}
+        self.assertTrue(any("trustedApprovals[0].id" in error for error in validate_contract(malformed)))
+
+        malformed = json.loads(SCENARIOS.read_text())
+        malformed["scenarios"][0]["policyOverlayRef"] = {"not": "a-reference"}
+        malformed["scenarios"][0]["brownfieldEvidenceRefs"] = [{"not": "a-reference"}]
+        errors = validate_contract(json.loads(CONTRACT.read_text()), malformed)
+        self.assertTrue(any("policyOverlayRef" in error for error in errors))
+        self.assertTrue(any("brownfieldEvidenceRefs" in error for error in errors))
+
+    def test_natural_language_difference_without_structured_constraint_is_not_proven_conflict(self):
+        contract = json.loads(CONTRACT.read_text())
+        for overlay in contract["trustedPolicyOverlays"]:
+            if overlay["id"] == "POLICY-CONFLICT-FIXTURE":
+                for rule in overlay["rules"]:
+                    rule.pop("semanticConstraint", None)
+        result = resolve_model(contract, next(item for item in json.loads(SCENARIOS.read_text())["scenarios"] if item["id"] == "conflicting-mandatory-rules"))
+        self.assertEqual(result["conflictingRuleIds"], [])
 
     def test_resolver_does_not_mutate_contract_inputs(self):
         before = hashlib.sha256(CONTRACT.read_bytes()).hexdigest()
