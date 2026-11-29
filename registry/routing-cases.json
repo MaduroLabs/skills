@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "0.2",
+  "purpose": "P0.1 deterministic routing fixtures; not host invocation evidence.",
+  "cases": [
+    {
+      "id": "localized-ui-issue",
+      "task": "Tighten the dashboard toolbar spacing while preserving the existing Save behavior.",
+      "requiresOrchestration": true,
+      "intentTags": ["localized-ui-change", "contract-resolution", "visual-verification", "interaction-verification", "preserve-behavior"],
+      "mandatorySkillIds": ["OR-01", "DA-05", "FE-01", "QA-03", "QA-04"],
+      "mandatoryAtomicCapabilityIds": ["CAP-22.01", "CAP-08.01", "CAP-13.01", "CAP-17.01", "CAP-18.01"],
+      "expected": {
+        "status": "ready",
+        "skillIds": ["OR-01", "DA-05", "FE-01", "QA-03", "QA-04"],
+        "forbiddenSkillIds": ["QA-02"],
+        "missingSkillIds": [],
+        "missingAtomicCapabilityIds": []
+      }
+    },
+    {
+      "id": "anti-slop-only-review",
+      "task": "Review this completed page for unnecessary repeated cards and generic decoration; do not change source.",
+      "requiresOrchestration": true,
+      "intentTags": ["anti-slop-review"],
+      "mandatorySkillIds": ["OR-01", "QA-02"],
+      "mandatoryAtomicCapabilityIds": ["CAP-22.01", "CAP-16.01"],
+      "expected": {
+        "status": "ready",
+        "skillIds": ["OR-01", "QA-02"],
+        "forbiddenSkillIds": ["DA-05", "FE-01", "QA-03", "QA-04"],
+        "missingSkillIds": [],
+        "missingAtomicCapabilityIds": []
+      }
+    },
+    {
+      "id": "missing-mandatory-capability",
+      "task": "Create a new documentation workspace from an unconfirmed product brief.",
+      "requiresOrchestration": true,
+      "intentTags": [],
+      "mandatorySkillIds": ["OR-01", "DI-01"],
+      "mandatoryAtomicCapabilityIds": ["CAP-22.01", "CAP-08.02"],
+      "expected": {
+        "status": "blocked",
+        "skillIds": ["OR-01"],
+        "forbiddenSkillIds": ["FE-01"],
+        "missingSkillIds": ["DI-01"],
+        "missingAtomicCapabilityIds": ["CAP-08.02"]
+      }
+    },
+    {
+      "id": "protected-behavior-change",
+      "task": "Change the Save button treatment without changing its single-submit and keyboard behavior.",
+      "requiresOrchestration": true,
+      "protectedBehaviors": ["Save remains keyboard reachable and submits exactly once."],
+      "intentTags": ["localized-ui-change", "contract-resolution", "protected-behavior", "behavior-verification"],
+      "mandatorySkillIds": ["OR-01", "DA-05", "FE-01", "QA-04"],
+      "mandatoryAtomicCapabilityIds": ["CAP-22.01", "CAP-08.01", "CAP-13.01", "CAP-18.01"],
+      "expected": {
+        "status": "ready",
+        "skillIds": ["OR-01", "DA-05", "FE-01", "QA-04"],
+        "forbiddenSkillIds": ["QA-02", "QA-03"],
+        "missingSkillIds": [],
+        "missingAtomicCapabilityIds": []
+      }
+    }
+  ]
+}

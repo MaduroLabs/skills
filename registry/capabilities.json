@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "0.2",
+  "sourceOfTruth": "capability-domains-and-atomic-capabilities",
+  "idNamespaces": {
+    "skill": "GROUP-NN (for example OR-01, DA-05, FE-01, QA-03)",
+    "capabilityDomain": "CAP-NN (for example CAP-22, CAP-08, CAP-13, CAP-16, CAP-17, CAP-18)",
+    "atomicCapability": "CAP-NN.NN (for example CAP-17.01)"
+  },
+  "taxonomyStatus": "P0.2 prototype grouping; not the complete capability catalog.",
+  "capabilityDomains": [
+    {
+      "id": "CAP-22",
+      "name": "orchestration-and-routing",
+      "description": "Context resolution, selective capability routing, structured handoffs, and status coordination.",
+      "atomicCapabilityIds": ["CAP-22.01"]
+    },
+    {
+      "id": "CAP-08",
+      "name": "design-contract-authority",
+      "description": "Design rule resolution, authority, scope, exceptions, and protected behavior.",
+      "atomicCapabilityIds": ["CAP-08.01"]
+    },
+    {
+      "id": "CAP-13",
+      "name": "ui-source-engineering",
+      "description": "Authorized UI source modification within the declared impact boundary.",
+      "atomicCapabilityIds": ["CAP-13.01"]
+    },
+    {
+      "id": "CAP-16",
+      "name": "contextual-anti-slop-review",
+      "description": "Contextual anti-pattern evaluation without an automatic visual blacklist.",
+      "atomicCapabilityIds": ["CAP-16.01"]
+    },
+    {
+      "id": "CAP-17",
+      "name": "visual-quality-assurance",
+      "description": "Rendered visual inspection, responsive checks, and visual regression findings.",
+      "atomicCapabilityIds": ["CAP-17.01"]
+    },
+    {
+      "id": "CAP-18",
+      "name": "interaction-quality-assurance",
+      "description": "Real control operation, state, keyboard, accessibility-relevant interaction, and regression checks.",
+      "atomicCapabilityIds": ["CAP-18.01"]
+    }
+  ],
+  "atomicCapabilities": [
+    {
+      "id": "CAP-22.01",
+      "domainId": "CAP-22",
+      "name": "ui-orchestration",
+      "ownerSkillId": "OR-01",
+      "responsibility": "Route context-bound design-engineering work and coordinate verification status.",
+      "activationConditions": {"alwaysForOrchestration": true, "intentTags": []},
+      "inputs": ["task", "impactBoundary", "behaviorScope", "protectedBehaviors"],
+      "outputs": ["routingPlan", "structuredHandoffs", "acceptanceStatus"],
+      "executionModes": ["E0", "E1", "E2", "E3"],
+      "dependencies": {"mandatory": [], "optional": []},
+      "toolRequirements": [],
+      "permissions": ["readTaskContext", "selectCapabilities", "recordStatus"],
+      "selectionPriority": 0
+    },
+    {
+      "id": "CAP-08.01",
+      "domainId": "CAP-08",
+      "name": "design-contract-resolution",
+      "ownerSkillId": "DA-05",
+      "responsibility": "Resolve applicable rules, authority, scope, exceptions, and protected behavior.",
+      "activationConditions": {"alwaysForOrchestration": false, "intentTags": ["contract-resolution", "preserve-behavior", "protected-behavior"]},
+      "inputs": ["task", "designRules", "authority", "protectedBehaviors"],
+      "outputs": ["contractHandoff", "conflicts", "approvalRequirements"],
+      "executionModes": ["E1", "E2", "E3"],
+      "dependencies": {"mandatory": [], "optional": []},
+      "toolRequirements": [],
+      "permissions": ["readContracts", "classifyAuthority", "recordConflicts"],
+      "selectionPriority": 10
+    },
+    {
+      "id": "CAP-13.01",
+      "domainId": "CAP-13",
+      "name": "ui-source-implementation",
+      "ownerSkillId": "FE-01",
+      "responsibility": "Make authorized UI source changes within the declared impact boundary.",
+      "activationConditions": {"alwaysForOrchestration": false, "intentTags": ["localized-ui-change", "source-mutation"]},
+      "inputs": ["task", "contractHandoff", "impactBoundary", "protectedBehaviors"],
+      "outputs": ["sourceChanges", "implementationNotes", "verificationScenarios"],
+      "executionModes": ["E1", "E2", "E3"],
+      "dependencies": {"mandatory": ["CAP-08.01"], "optional": []},
+      "toolRequirements": [],
+      "permissions": ["readRepository", "mutateAuthorizedSource", "reportChanges"],
+      "selectionPriority": 20
+    },
+    {
+      "id": "CAP-16.01",
+      "domainId": "CAP-16",
+      "name": "contextual-anti-slop-review",
+      "ownerSkillId": "QA-02",
+      "responsibility": "Evaluate contextual anti-patterns without an automatic visual blacklist.",
+      "activationConditions": {"alwaysForOrchestration": false, "intentTags": ["anti-slop-review"]},
+      "inputs": ["renderedSurface", "productContext", "designDirection"],
+      "outputs": ["antiSlopFindings", "contextualRationale", "antiSlopStatus"],
+      "executionModes": ["E1", "E2", "E3"],
+      "dependencies": {"mandatory": [], "optional": []},
+      "toolRequirements": [],
+      "permissions": ["observeDesign", "recordFindings"],
+      "selectionPriority": 40
+    },
+    {
+      "id": "CAP-17.01",
+      "domainId": "CAP-17",
+      "name": "rendered-visual-verification",
+      "ownerSkillId": "QA-03",
+      "responsibility": "Inspect rendered UI for visual, responsive, and contract-related defects.",
+      "activationConditions": {"alwaysForOrchestration": false, "intentTags": ["visual-verification", "responsive-verification"]},
+      "inputs": ["renderedSurface", "contractHandoff", "verificationScenarios"],
+      "outputs": ["visualFindings", "visualEvidence", "visualStatus"],
+      "executionModes": ["E1", "E2", "E3"],
+      "dependencies": {"mandatory": [], "optional": ["CAP-08.01"]},
+      "toolRequirements": ["rendered-ui-observer"],
+      "permissions": ["observeRenderedUI", "recordFindings"],
+      "selectionPriority": 30
+    },
+    {
+      "id": "CAP-18.01",
+      "domainId": "CAP-18",
+      "name": "interaction-verification",
+      "ownerSkillId": "QA-04",
+      "responsibility": "Operate real UI controls and verify behavior, keyboard access, and regressions.",
+      "activationConditions": {"alwaysForOrchestration": false, "intentTags": ["interaction-verification", "behavior-verification", "preserve-behavior"]},
+      "inputs": ["renderedSurface", "verificationScenarios", "protectedBehaviors"],
+      "outputs": ["interactionFindings", "interactionEvidence", "interactionStatus"],
+      "executionModes": ["E1", "E2", "E3"],
+      "dependencies": {"mandatory": [], "optional": ["CAP-08.01"]},
+      "toolRequirements": ["operable-ui-provider"],
+      "permissions": ["operateRenderedUI", "recordFindings"],
+      "selectionPriority": 30
+    }
+  ]
+}

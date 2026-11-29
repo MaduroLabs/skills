@@ -1,0 +1,49 @@
+{
+  "baselineId": "G1-PROTOTYPE-OWNERSHIP",
+  "status": "approved-for-remediation",
+  "source": "Coordinator-approved P0.2 remediation baseline",
+  "mappings": [
+    {
+      "skillId": "OR-01",
+      "skillName": "ui-orchestrator",
+      "capabilityDomainId": "CAP-22",
+      "atomicCapabilityId": "CAP-22.01",
+      "atomicName": "ui-orchestration"
+    },
+    {
+      "skillId": "DA-05",
+      "skillName": "design-contract",
+      "capabilityDomainId": "CAP-08",
+      "atomicCapabilityId": "CAP-08.01",
+      "atomicName": "design-contract-resolution"
+    },
+    {
+      "skillId": "FE-01",
+      "skillName": "ui-implementation",
+      "capabilityDomainId": "CAP-13",
+      "atomicCapabilityId": "CAP-13.01",
+      "atomicName": "ui-source-implementation"
+    },
+    {
+      "skillId": "QA-02",
+      "skillName": "anti-slop",
+      "capabilityDomainId": "CAP-16",
+      "atomicCapabilityId": "CAP-16.01",
+      "atomicName": "contextual-anti-slop-review"
+    },
+    {
+      "skillId": "QA-03",
+      "skillName": "visual-qa",
+      "capabilityDomainId": "CAP-17",
+      "atomicCapabilityId": "CAP-17.01",
+      "atomicName": "rendered-visual-verification"
+    },
+    {
+      "skillId": "QA-04",
+      "skillName": "interaction-qa",
+      "capabilityDomainId": "CAP-18",
+      "atomicCapabilityId": "CAP-18.01",
+      "atomicName": "interaction-verification"
+    }
+  ]
+}

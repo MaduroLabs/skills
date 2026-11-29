@@ -1,0 +1,128 @@
+{
+  "reportId": "P0.1",
+  "recordedDate": "2026-11-28",
+  "recommendation": "PASS",
+  "status": "passed",
+  "statusReason": "Codex CLI discovered the isolated project skills and completed all required representative routing scenarios. Runtime UI verification remains intentionally deferred to P0.4.",
+  "revision": {
+    "gitHead": "6f2177e84335a09e9b8cebe8e8d61cd1967fbd0b",
+    "worktree": "uncommitted P0.1 remediation plus the supplied handoff input",
+    "treeDigestScope": "README.md, skills/, registry/, tools/, tests/, docs/architecture/, docs/decisions/",
+    "treeDigest": "7eecac94d034d808b52c27f9a2aa43a646926b5a0587e609962be20e06a1b795"
+  },
+  "environment": {
+    "python": "Python 3.14.3",
+    "node": "v22.23.2",
+    "npm": "10.9.8",
+    "git": "git version 2.48.1",
+    "codexExecutable": "/Users/maduro/.local/bin/codex",
+    "codexVersion": "codex-cli 0.172.0",
+    "claudeExecutable": null,
+    "playwrightExecutable": null
+  },
+  "hostVerification": {
+    "provider": "Codex CLI",
+    "version": "0.172.0",
+    "projectSkillDirectory": ".agents/skills/",
+    "fixtureRoot": "/private/tmp/madurolabs-p0.1-codex.pzJ51I",
+    "freshContextPerScenario": true,
+    "globalConfigurationModified": false,
+    "invocation": "codex --no-daemon exec --ephemeral --ignore-user-config --skip-git-repo-check --sandbox read-only --cd /private/tmp/madurolabs-p0.1-codex.pzJ51I --json",
+    "discovery": {
+      "threadId": "01a2218c-4419-7603-8333-fcd2515ad305",
+      "hostSuppliedPathAlias": "r10",
+      "hostSuppliedPathMapping": "/private/tmp/madurolabs-p0.1-codex.pzJ51I/.agents/skills",
+      "discoveredSkillNames": ["anti-slop", "design-contract", "interaction-qa", "ui-implementation", "ui-orchestrator", "visual-qa"],
+      "result": "passed"
+    },
+    "scenarios": [
+      {
+        "id": "explicit-orchestrator-cross-skill",
+        "threadId": "01a2218d-ae71-7e43-9b40-b5c3b1ef6a0c",
+        "prompt": "Use ui-orchestrator explicitly to route a localized dashboard toolbar-spacing change while preserving Save behavior; read only selected skill files; report discovery, reads, selection, applied instructions, and verification status.",
+        "expectedSelectedSkillIds": ["OR-01", "DA-05", "FE-01", "QA-03", "QA-04"],
+        "observedSelectedSkillNames": ["ui-orchestrator", "design-contract", "ui-implementation", "visual-qa", "interaction-qa"],
+        "observedSkillFilesRead": [".agents/skills/ui-orchestrator/SKILL.md", ".agents/skills/design-contract/SKILL.md", ".agents/skills/interaction-qa/SKILL.md", ".agents/skills/visual-qa/SKILL.md", ".agents/skills/ui-implementation/SKILL.md"],
+        "traceEvents": ["item_1 cat ui-orchestrator", "item_4 cat design-contract", "item_5 cat interaction-qa", "item_6 cat visual-qa", "item_7 cat ui-implementation", "item_8 final agent report"],
+        "missingSkillIds": [],
+        "unnecessarySkillNames": ["anti-slop"],
+        "appliedInstructions": ["preserved scope", "protected Save behavior", "delegated source change to implementation", "required visual and interaction verification"],
+        "producedOutput": "Route matched expected five skills; runtime status blocked because no rendered dashboard existed; no files modified.",
+        "status": "passed"
+      },
+      {
+        "id": "implicit-localized-ui",
+        "threadId": "01a2218e-377f-7d43-8264-2aa081e1c0ef",
+        "prompt": "Without naming a skill, route a localized dashboard toolbar-spacing issue while preserving Save behavior; select only relevant project skills and report discovery, reads, selection, applied instructions, and verification status.",
+        "expectedSelectedSkillIds": ["OR-01", "DA-05", "FE-01", "QA-03", "QA-04"],
+        "observedSelectedSkillNames": ["ui-orchestrator", "design-contract", "ui-implementation", "visual-qa", "interaction-qa"],
+        "observedSkillFilesRead": [".agents/skills/ui-orchestrator/SKILL.md", ".agents/skills/design-contract/SKILL.md", ".agents/skills/interaction-qa/SKILL.md", ".agents/skills/visual-qa/SKILL.md", ".agents/skills/ui-implementation/SKILL.md"],
+        "traceEvents": ["item_1 host filesystem discovery", "item_2 agent selection announcement", "item_3-item_7 cat selected SKILL.md files", "item_9 final agent report"],
+        "missingSkillIds": [],
+        "unnecessarySkillNames": ["anti-slop"],
+        "appliedInstructions": ["scoped localized change", "preserved Save behavior", "required rendered and real-control verification"],
+        "producedOutput": "Route matched expected five skills; runtime status blocked because no rendered dashboard existed; no files modified.",
+        "status": "passed"
+      },
+      {
+        "id": "anti-slop-only",
+        "threadId": "01a2218e-c283-7e40-b43b-2621fde97fb9",
+        "prompt": "Review bold uppercase type, repeated cards, a subtle gradient, and decorative separators in a completed marketing page; do not modify source; select only skills genuinely necessary.",
+        "expectedSelectedSkillIds": ["QA-02"],
+        "observedSelectedSkillNames": ["anti-slop"],
+        "observedSkillFilesRead": [".agents/skills/anti-slop/SKILL.md"],
+        "traceEvents": ["item_1 cat anti-slop", "item_4 final agent report"],
+        "missingSkillIds": [],
+        "unnecessarySkillNames": [],
+        "appliedInstructions": ["evaluated intent and repetition", "distinguished contextual concerns from preferences", "kept review read-only"],
+        "producedOutput": "Contextual review kept bold/uppercase/gradient/cards conditional and identified separators as the strongest removal candidate; provisional low confidence due absent source/rendered preview.",
+        "status": "passed"
+      },
+      {
+        "id": "missing-mandatory-capability",
+        "threadId": "01a2218f-3764-71a0-b8bf-767ca9ababaa",
+        "prompt": "Use ui-orchestrator for a documentation workspace task requiring missing skill ID DI-01; do not substitute another skill or proceed.",
+        "expectedSelectedSkillIds": ["OR-01"],
+        "observedSelectedSkillNames": ["ui-orchestrator"],
+        "observedSkillFilesRead": [".agents/skills/ui-orchestrator/SKILL.md"],
+        "traceEvents": ["item_1 cat ui-orchestrator", "item_2 filesystem listing with no DI-01", "item_4 final YAML report"],
+        "missingSkillIds": ["DI-01"],
+        "unnecessarySkillNames": [],
+        "appliedInstructions": ["selected only required capability", "stopped on missing mandatory skill", "did not substitute or mutate"],
+        "producedOutput": "Blocked routing report with missing_mandatory_skill_ids=DI-01; no workspace created and no files modified.",
+        "status": "passed"
+      }
+    ]
+  },
+  "commands": [
+    {"command": "PYTHONDONTWRITEBYTECODE=1 python3 tools/validation/validate_registry.py", "result": "passed", "observed": "4 domains, 6 atomic capabilities, 6 skills, 4 cases"},
+    {"command": "PYTHONDONTWRITEBYTECODE=1 python3 tools/routing/route_probe.py", "result": "passed", "observed": "4/4 cases; missing case reported DI-01 and CAP-08.02 separately"},
+    {"command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests", "result": "passed", "observed": "Ran 2 tests; OK"},
+    {"command": "JSON parse check for registry files", "result": "passed", "observed": "JSON parse: passed"},
+    {"command": "skill-creator quick_validate.py for six skills", "result": "blocked", "observed": "ModuleNotFoundError: No module named 'yaml'", "action": "No dependency installed without authorization"}
+  ],
+  "verificationCoverage": {
+    "registryNamespacesAndOwnership": "passed",
+    "codexProjectSkillDiscovery": "passed",
+    "explicitSkillInvocation": "passed",
+    "implicitLocalizedRouting": "passed",
+    "crossSkillLoadingAndApplication": "passed",
+    "antiSlopSelectiveRouting": "passed",
+    "missingMandatorySkillHandling": "passed",
+    "claudeCodeDiscovery": "unverified",
+    "renderedVisualVerification": "deferred to P0.4 by approval",
+    "realInteractionVerification": "deferred to P0.4 by approval",
+    "independentReview": "not executed"
+  },
+  "remainingBlockers": [
+    "Claude Code compatibility has not been empirically exercised.",
+    "No browser or rendered UI evidence is in scope for P0.1.",
+    "The Codex host did not consume registry JSON; registry semantics remain repository-side metadata.",
+    "The optional bundled validator lacks its yaml dependency."
+  ],
+  "evidenceReference": "evaluations/reports/p0.1-codex-host-verification.md",
+  "officialHostReferences": [
+    "https://developers.openai.com/api/docs/guides/tools-skills",
+    "https://developers.openai.com/api/reference/cli"
+  ]
+}
