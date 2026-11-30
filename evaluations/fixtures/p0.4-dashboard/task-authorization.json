@@ -1,0 +1,11 @@
+{
+  "taskId": "P0.4-QA-001",
+  "layer": "task-authorization",
+  "actor": "qa-agent",
+  "authority": "delegated",
+  "designSurfaceScope": ["dashboard"],
+  "behaviorScope": ["dashboard.navigation", "dashboard.projects", "dashboard.dialog", "dashboard.recovery"],
+  "impactBoundary": ["evaluations/fixtures/p0.4-dashboard"],
+  "protectedBehaviorIds": ["P04-SINGLE-SUBMIT", "P04-KEYBOARD-REACHABILITY", "P04-SELECTION-CONSISTENCY", "P04-DESTRUCTIVE-CONFIRM"],
+  "authorizedOperations": ["launch", "observe", "navigate", "interact", "inspect", "screenshot", "resize", "accessibility.scan", "evidence.capture"]
+}

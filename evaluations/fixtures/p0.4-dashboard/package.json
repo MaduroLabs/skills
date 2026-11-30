@@ -1,0 +1,14 @@
+{
+  "name": "maduro-p0-4-dashboard-fixture",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Original local dashboard fixture for MaduroLabs P0.4 verification.",
+  "scripts": {
+    "serve": "node server.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1"
+  }
+}

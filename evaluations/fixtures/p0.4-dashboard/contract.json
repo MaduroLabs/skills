@@ -1,0 +1,22 @@
+{
+  "contractId": "P0.4-DASHBOARD-CONTRACT-001",
+  "version": "0.1.0",
+  "designDescription": {
+    "identity": "Warm editorial workspace with a quiet paper ground, restrained coral accent, and legible serif hierarchy.",
+    "intent": "Make project work easy to scan while preserving focus, keyboard reachability, and recovery paths.",
+    "provenance": {"kind": "approved", "source": "original P0.4 fixture"}
+  },
+  "persistentPolicy": {
+    "rules": [
+      {"id": "P04-BRAND-001", "target": "brand.accent", "scope": "global", "requirement": "Use the restrained coral accent for primary actions and the brand mark.", "enforcement": "L3", "changeAuthority": "delegated", "status": "active"},
+      {"id": "P04-TYPE-001", "target": "typography.heading", "scope": "dashboard.content", "requirement": "Use the serif display hierarchy for the main dashboard heading.", "enforcement": "L3", "changeAuthority": "delegated", "status": "active"},
+      {"id": "P04-RESPONSIVE-001", "target": "layout.project-toolbar", "scope": "dashboard.projects", "requirement": "Project controls remain usable without clipping at supported narrow widths.", "enforcement": "L3", "changeAuthority": "delegated", "status": "active"}
+    ]
+  },
+  "protectedBehaviors": [
+    {"id": "P04-SINGLE-SUBMIT", "target": "form.project", "scope": "dashboard.projects", "requirement": "A valid project form submits once and creates one record.", "status": "active"},
+    {"id": "P04-KEYBOARD-REACHABILITY", "target": "dialog.project", "scope": "dashboard.projects", "requirement": "Dialog controls are keyboard reachable and focus returns to the trigger.", "status": "active"},
+    {"id": "P04-SELECTION-CONSISTENCY", "target": "selection.project", "scope": "dashboard.projects", "requirement": "Selection count, row state, and bulk action availability remain consistent.", "status": "active"},
+    {"id": "P04-DESTRUCTIVE-CONFIRM", "target": "archive.project", "scope": "dashboard.projects", "requirement": "Archiving requires an explicit confirmation step.", "status": "active"}
+  ]
+}

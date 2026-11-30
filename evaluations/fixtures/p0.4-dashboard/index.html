@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northstar Projects</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span>Northstar</span>
+      </a>
+      <div class="topbar-meta">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Local workspace</span>
+      </div>
+    </header>
+
+    <main class="dashboard-shell">
+      <aside class="sidebar" aria-label="Workspace navigation">
+        <p class="sidebar-label">Workspace</p>
+        <nav class="side-nav">
+          <button class="nav-item is-active" type="button" data-view="overview">Overview</button>
+          <button class="nav-item" type="button" data-view="projects">Projects</button>
+          <button class="nav-item" type="button" data-view="reports">Reports</button>
+        </nav>
+        <div class="sidebar-note">
+          <p class="sidebar-label">Current cycle</p>
+          <strong>Q4 / 2026</strong>
+          <span>Three active workstreams</span>
+        </div>
+      </aside>
+
+      <section class="content-column" aria-labelledby="page-title">
+        <div class="content-header">
+          <div>
+            <p class="eyebrow">Projects / 08</p>
+            <h1 id="page-title">Portfolio pulse</h1>
+            <p class="lede">A focused view of the work moving through the studio.</p>
+          </div>
+          <button class="primary-button" id="add-project" type="button">Add project</button>
+        </div>
+
+        <section class="metric-grid" aria-label="Project summary">
+          <article class="metric-card">
+            <span class="metric-label">Active</span>
+            <strong id="active-count">3</strong>
+            <span class="metric-detail">Across two teams</span>
+          </article>
+          <article class="metric-card metric-card-accent">
+            <span class="metric-label">On track</span>
+            <strong id="on-track-count">2</strong>
+            <span class="metric-detail">No blockers reported</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Next review</span>
+            <strong>Thu 12</strong>
+            <span class="metric-detail">Design critique</span>
+          </article>
+        </section>
+
+        <section class="projects-panel" aria-labelledby="projects-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Live register</p>
+              <h2 id="projects-heading">Projects</h2>
+            </div>
+            <span class="panel-count" id="visible-count">3 shown</span>
+          </div>
+
+          <div class="project-toolbar" id="project-toolbar">
+            <label class="search-field" for="project-search">
+              <span class="field-label">Search projects</span>
+              <input id="project-search" type="search" placeholder="Search by name or owner" autocomplete="off" />
+            </label>
+            <label class="select-field" for="status-filter">
+              <span class="field-label">Status</span>
+              <select id="status-filter">
+                <option value="all">All statuses</option>
+                <option value="active">Active</option>
+                <option value="review">In review</option>
+                <option value="paused">Paused</option>
+              </select>
+            </label>
+            <button class="secondary-button" id="clear-filters" type="button">Clear</button>
+            <div class="selection-actions" aria-live="polite">
+              <span id="selection-summary">0 selected</span>
+              <button class="danger-button" id="archive-selected" type="button" disabled>Archive selected</button>
+            </div>
+          </div>
+
+          <div class="state-panel" id="state-panel" role="status" aria-live="polite" hidden></div>
+          <div class="project-list" id="project-list" role="list" aria-label="Projects"></div>
+        </section>
+      </section>
+    </main>
+
+    <p class="live-region" id="live-region" aria-live="assertive"></p>
+
+    <dialog id="project-dialog" aria-labelledby="project-dialog-title">
+      <form method="dialog" id="project-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">New record</p>
+            <h2 id="project-dialog-title">Add a project</h2>
+          </div>
+          <button class="icon-button" id="close-project-dialog" type="button" aria-label="Close add project dialog">×</button>
+        </div>
+        <label class="form-field" for="project-name">
+          <span class="field-label">Project name</span>
+          <input id="project-name" name="projectName" type="text" aria-describedby="project-name-error" />
+        </label>
+        <p class="form-error" id="project-name-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-project-dialog" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Create project</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title">
+      <form method="dialog" id="confirm-form">
+        <p class="eyebrow">Protected action</p>
+        <h2 id="confirm-dialog-title">Archive selected projects?</h2>
+        <p class="dialog-copy">This removes the selected projects from the active register. You can restore them from the archive later.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-confirm" value="cancel" type="submit">Keep projects</button>
+          <button class="danger-button" id="confirm-archive" value="confirm" type="submit">Archive</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

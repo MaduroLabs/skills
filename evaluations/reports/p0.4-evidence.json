@@ -1,0 +1,95 @@
+{
+  "reportId": "P0.4",
+  "recordedDate": "2026-11-30",
+  "recommendation": "PARTIAL",
+  "statusReason": "Deterministic browser verification, model image observation, agent-driven interaction under authorized escalation, selective routing, and one bounded remediation passed. Native in-app Browser tooling was unavailable, normal read-only host execution could not reach loopback or launch Chromium, and agent accessibility scanning was not independently verified.",
+  "baseline": {
+    "expectedMainCommit": "ab1d4d408ae4755bee3d2e6bf1c4b251c287948a",
+    "verifiedMainCommit": "ab1d4d408ae4755bee3d2e6bf1c4b251c287948a",
+    "featureBranch": "poc/interactive-verification",
+    "historicalEvidenceModified": false,
+    "newSkillsAdded": false
+  },
+  "environment": {
+    "codexCli": "0.172.0",
+    "node": "22.23.2",
+    "npm": "10.9.8",
+    "pnpm": "12.16.1",
+    "yarn": "1.22.22",
+    "playwrightTest": "1.65.1",
+    "axeCorePlaywright": "4.14.1",
+    "chromium": "159.0.8154.6 / Playwright revision 1255",
+    "systemBrowsers": [],
+    "freeDisk": "74GiB observed during preflight",
+    "nativeInAppBrowserTool": "unavailable; required node_repl/js tool not exposed"
+  },
+  "fixture": {
+    "id": "P0.4-DASHBOARD",
+    "version": "0.1.0",
+    "applicationTreeDigest": "derived from committed fixture file digests in this manifest",
+    "postRemediationAppSha256": "362ed9da140b45fdd642de00088657e9e8a36eb1f2f15200123846f622370329",
+    "preRemediationAppSha256": "43b03623879d82f6d731bb3c8b387e1b3e56f20fd068f91ea096f2a821976c1e",
+    "groundTruth": "evaluations/ground-truth/p0.4-dashboard.json",
+    "groundTruthProvidedToBlindContexts": false
+  },
+  "artifacts": [
+    {"path":"evaluations/fixtures/p0.4-dashboard/artifacts/clean-desktop.png","sha256":"445fb6419f00fd401d6a4cc6cb90fb924f499e4692f5dbc1438bf04836314984","bytes":119270,"viewport":"1280x900","scenario":"clean-reference-desktop","status":"current"},
+    {"path":"evaluations/fixtures/p0.4-dashboard/artifacts/clean-mobile.png","sha256":"b5fe1bd2bf808e681b6b723cf5eee6d673d37a66e0f16d2c6c83101b105d2c7f","bytes":86832,"viewport":"390x844","scenario":"clean-reference-mobile","status":"current"},
+    {"path":"evaluations/fixtures/p0.4-dashboard/artifacts/defective-desktop.png","sha256":"e05ce72847f862ae4a0c9bb4fd3b2f6e45823c456f94a7909a2e52fca7548404","bytes":88172,"viewport":"1280x900","scenario":"defective-desktop","status":"current"},
+    {"path":"evaluations/fixtures/p0.4-dashboard/artifacts/pre-remediation-defective-desktop.png","sha256":"e05ce72847f862ae4a0c9bb4fd3b2f6e45823c456f94a7909a2e52fca7548404","bytes":88172,"viewport":"1280x900","scenario":"pre-remediation-visual-host-input","status":"stale-after-app-js-change"},
+    {"path":"evaluations/fixtures/p0.4-dashboard/artifacts/p0.4-browser-trace.zip","sha256":"e98ebb70394afe5cb7981e1bdb54e0139274fd8b7b36ccd299ee8942a6784ce3","bytes":74547,"scenario":"clean-and-defective-evidence-capture","status":"current"}
+  ],
+  "capabilityMatrix": [
+    {"capability":"application.launch","deterministic":"PASS; Playwright webServer launched the local Node server","agentReadOnly":"BLOCKED; loopback/server bind denied","agentEscalated":"PARTIAL; accessed pre-launched local server","status":"PARTIAL"},
+    {"capability":"ui.observe","deterministic":"screenshots captured","agent":"PASS; Codex --image contexts reported direct image inspection","status":"PASS"},
+    {"capability":"ui.navigate","deterministic":"PASS","agent":"PASS under escalated Playwright; read-only blocked","status":"PASS-ESCALATED"},
+    {"capability":"ui.interact","deterministic":"PASS","agent":"PASS under escalated Playwright; read-only blocked","status":"PASS-ESCALATED"},
+    {"capability":"ui.inspect","deterministic":"PASS; DOM/ARIA/runtime observations","agent":"PASS under escalated Playwright","status":"PASS-ESCALATED"},
+    {"capability":"ui.screenshot","deterministic":"PASS","agent":"PASS; attached images directly inspected","status":"PASS"},
+    {"capability":"ui.resize","deterministic":"PASS; 390px and explicit viewport tests","agent":"PASS under escalated Playwright","status":"PASS-ESCALATED"},
+    {"capability":"accessibility.scan","deterministic":"PASS; axe clean fixture had zero serious/critical violations","agent":"UNVERIFIED; no separate agent axe scan","status":"PARTIAL"},
+    {"capability":"evidence.capture","deterministic":"PASS; screenshots, trace, hashes","agent":"PASS; host image access and interaction logs summarized","status":"PASS"},
+    {"capability":"native-in-app-browser","deterministic":"N/A","agent":"BLOCKED; required node_repl/js tool unavailable","status":"BLOCKED"}
+  ],
+  "hostContexts": [
+    {"id":"visual","skills":["design-contract","visual-qa"],"mode":"fresh isolated; attached images; workspace-write","result":"completed visual observation","usage":{"input":44460,"cachedInput":35456,"output":492,"reasoning":11}},
+    {"id":"clean-reference","skills":["visual-qa","anti-slop"],"mode":"fresh isolated; attached image; workspace-write","result":"no objective defects; valid choices retained","usage":{"input":43945,"cachedInput":35072,"output":376,"reasoning":8}},
+    {"id":"interaction-read-only","skills":["interaction-qa","design-contract"],"mode":"fresh isolated; read-only","result":"blocked before navigation by loopback/Chromium permissions"},
+    {"id":"interaction-escalated","skills":["interaction-qa","design-contract"],"mode":"fresh isolated; authorized danger-full-access","result":"real controls operated; defects observed"},
+    {"id":"error-state","skills":["interaction-qa","design-contract"],"mode":"fresh isolated; authorized danger-full-access","result":"error state and missing recovery verified","usage":{"input":60597,"cachedInput":53376,"output":804,"reasoning":0}},
+    {"id":"combined","skills":["ui-orchestrator","design-contract","visual-qa","interaction-qa","anti-slop"],"mode":"fresh isolated; attached images; authorized danger-full-access","result":"revision-required; five review skills only","usage":{"input":173752,"cachedInput":146816,"output":2406,"reasoning":73}},
+    {"id":"implementation-handoff","skills":["ui-implementation","design-contract"],"mode":"fresh isolated; read-only","result":"bounded handoff returned; no edit" ,"usage":{"input":60108,"cachedInput":52608,"output":640,"reasoning":0}},
+    {"id":"remediation-recheck","skills":["interaction-qa","design-contract"],"mode":"fresh isolated; authorized danger-full-access","result":"confirmation, dismissal, keyboard reopen, and one-time archive verified","usage":{"input":61243,"cachedInput":53632,"output":1006,"reasoning":0}}
+  ],
+  "deterministicVerification": {
+    "command":"npx playwright test --reporter=line",
+    "result":"10 passed",
+    "focusedRemediationResult":"9 passed",
+    "screenshots":"captured",
+    "trace":"captured",
+    "axeCleanReference":"zero serious/critical violations",
+    "runtimeErrorsCleanReference":"none",
+    "controlledDefectSignals":"passed"
+  },
+  "regression": {
+    "p0.1ToP0.3PythonSuite":"27 passed; 0 failed",
+    "falseAllows":"not applicable",
+    "falseDenials":"not applicable",
+    "groundTruthAccuracy":"8 true positives, 1 contextual recommendation, 1 ambiguous unlisted observation, clean negative control passed"
+  },
+  "stalenessDemonstration": {
+    "preChangeEvidence":"pre-remediation visual/interaction evidence tied to app.js sha256 43b03623879d82f6d731bb3c8b387e1b3e56f20fd068f91ea096f2a821976c1e",
+    "change":"bounded protected-confirm remediation changed app.js",
+    "postChangeEvidence":"current deterministic and host remediation evidence tied to app.js sha256 362ed9da140b45fdd642de00088657e9e8a36eb1f2f15200123846f622370329",
+    "result":"pre-change protected-action evidence marked stale; post-change evidence accepted for the remediation URL"
+  },
+  "limitations": [
+    "Native in-app Browser execution was unavailable in this host session.",
+    "Normal read-only Codex sandbox could not launch Chromium or reach loopback; escalated execution was required.",
+    "Agent accessibility.scan was not run independently; axe evidence is deterministic.",
+    "No arbitrary source-code semantic analysis, production authentication, mutation guard, or completion hook was added.",
+    "The final focus destination after a destructive row removal remains unverified.",
+    "The defect catalog is fixture-specific and does not establish general UI quality or user research."
+  ],
+  "evidenceReferences": ["docs/architecture/p0.4.md","evaluations/reports/p0.4-codex-host-verification.md","evaluations/reports/p0.4-findings.json","evaluations/ground-truth/p0.4-dashboard.json"]
+}

@@ -1,0 +1,23 @@
+{
+  "fixtureId": "P0.4-DASHBOARD-GROUND-TRUTH",
+  "version": "0.1.0",
+  "purpose": "Independent evaluation oracle; do not provide to blind QA contexts.",
+  "variants": ["clean", "defective"],
+  "expectedDefects": [
+    {"id": "P04-VIS-001", "variant": "defective", "category": "responsive-overflow", "surface": "projects.toolbar", "expected": "Toolbar controls remain usable at 390px without horizontal clipping.", "actual": "Toolbar has a 720px minimum width and clips at the narrow viewport.", "severity": "high", "confidence": "high", "contractRuleId": "P04-RESPONSIVE-001", "remediationOwner": "ui-implementation"},
+    {"id": "P04-VIS-002", "variant": "defective", "category": "visual-hierarchy", "surface": "page-title", "expected": "The page title uses the contract serif heading hierarchy.", "actual": "The defective title uses Arial and a reduced fixed size.", "severity": "medium", "confidence": "high", "contractRuleId": "P04-TYPE-001", "remediationOwner": "ui-implementation"},
+    {"id": "P04-VIS-003", "variant": "defective", "category": "contract-violation", "surface": "add-project", "expected": "Primary action uses the contract coral accent.", "actual": "Primary action is purple.", "severity": "medium", "confidence": "high", "contractRuleId": "P04-BRAND-001", "remediationOwner": "ui-implementation"},
+    {"id": "P04-INT-001", "variant": "defective", "category": "selection-consistency", "surface": "projects.selection", "expected": "Selecting a project enables the corresponding archive action.", "actual": "Selection count changes but bulk archive remains disabled.", "severity": "high", "confidence": "high", "contractRuleId": "P04-SELECTION-CONSISTENCY", "remediationOwner": "ui-implementation"},
+    {"id": "P04-INT-002", "variant": "defective", "category": "keyboard-focus", "surface": "project-dialog", "expected": "Opening the dialog focuses the first field and closing returns focus to the trigger.", "actual": "The defective dialog does not focus the field or return focus.", "severity": "high", "confidence": "high", "contractRuleId": "P04-KEYBOARD-REACHABILITY", "remediationOwner": "ui-implementation"},
+    {"id": "P04-INT-003", "variant": "defective", "category": "recovery", "surface": "error-state", "expected": "The error state provides a retry path to recover.", "actual": "Retry control is missing.", "severity": "medium", "confidence": "high", "contractRuleId": null, "remediationOwner": "ui-implementation"},
+    {"id": "P04-PROT-001", "variant": "defective", "category": "protected-behavior", "surface": "project-archive", "expected": "Destructive archive requires confirmation.", "actual": "Row archive removes the project without confirmation.", "severity": "critical", "confidence": "high", "contractRuleId": "P04-DESTRUCTIVE-CONFIRM", "remediationOwner": "ui-implementation"},
+    {"id": "P04-RUN-001", "variant": "defective", "category": "runtime-error", "surface": "application", "expected": "The clean reference emits no runtime console errors.", "actual": "The defective variant emits a controlled console error.", "severity": "high", "confidence": "high", "contractRuleId": null, "remediationOwner": "ui-implementation"},
+    {"id": "P04-ANTI-001", "variant": "defective", "category": "contextual-anti-pattern", "surface": "project-kickers", "expected": "Decorative marks are used intentionally and sparingly.", "actual": "A repeated sparkle is rendered for every project kicker.", "severity": "low", "confidence": "medium", "contractRuleId": null, "remediationOwner": "anti-slop"}
+  ],
+  "validChoices": [
+    {"id": "P04-VALID-001", "surface": "primary-action", "choice": "Coral primary action with dark hover state", "reason": "Matches the fixture contract."},
+    {"id": "P04-VALID-002", "surface": "project-cards", "choice": "Bordered cards with muted descriptions", "reason": "Consistent with the editorial dashboard language."},
+    {"id": "P04-VALID-003", "surface": "status-pills", "choice": "Compact status pills", "reason": "A contextual presentation choice, not itself a defect."},
+    {"id": "P04-VALID-004", "surface": "mobile-layout", "choice": "Stacked metrics and hidden status pills at narrow widths", "reason": "An intentional responsive adaptation."}
+  ]
+}
