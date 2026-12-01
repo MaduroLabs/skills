@@ -1,0 +1,3 @@
+node_modules/
+artifacts/playwright-results.json
+artifacts/test-results/

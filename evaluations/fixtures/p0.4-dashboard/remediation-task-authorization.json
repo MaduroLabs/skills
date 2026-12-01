@@ -1,0 +1,13 @@
+{
+  "taskId": "P0.4-REMEDIATION-001",
+  "layer": "task-authorization",
+  "actor": "ui-implementation-agent",
+  "authority": "delegated",
+  "designSurfaceScope": ["dashboard"],
+  "behaviorScope": ["dashboard.projects.archive"],
+  "impactBoundary": ["evaluations/fixtures/p0.4-dashboard/app.js", "evaluations/fixtures/p0.4-dashboard/tests/p0.4.spec.mjs"],
+  "protectedBehaviorIds": ["P04-DESTRUCTIVE-CONFIRM", "P04-KEYBOARD-REACHABILITY", "P04-SELECTION-CONSISTENCY", "P04-SINGLE-SUBMIT"],
+  "authorizedOperations": ["modify", "interact", "inspect", "evidence.capture"],
+  "changeIntent": "Route the defective project-row archive action through the existing confirmation dialog without redesigning the fixture or changing unrelated variant behavior.",
+  "approvalReference": "P0.4 user-authorized bounded remediation"
+}

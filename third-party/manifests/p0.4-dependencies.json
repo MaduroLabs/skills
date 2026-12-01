@@ -1,0 +1,9 @@
+{
+  "manifestId": "P0.4-DEPENDENCIES",
+  "provenance": "npm registry package metadata inspected before installation; no third-party source or assets copied into the fixture.",
+  "dependencies": [
+    {"name": "@playwright/test", "version": "1.65.1", "license": "Apache-2.0", "source": "https://registry.npmjs.org/@playwright%2ftest", "purpose": "Pinned deterministic browser tests and screenshots/traces."},
+    {"name": "@axe-core/playwright", "version": "4.14.1", "license": "MPL-2.0", "source": "https://registry.npmjs.org/@axe-core%2fplaywright", "purpose": "Pinned accessibility scan integration."},
+    {"name": "Chromium for Testing", "version": "Playwright-managed browser revision 1255 / Chrome 159.0.8154.6", "license": "Chromium open-source licenses; installed by Playwright for local verification", "source": "https://playwright.dev/docs/browsers", "purpose": "Local reproducible browser provider; not committed."}
+  ]
+}

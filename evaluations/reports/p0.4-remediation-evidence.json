@@ -1,0 +1,246 @@
+{
+  "reportId": "P0.4-REMEDIATION",
+  "version": "0.1.0",
+  "recordedDate": "2026-12-01",
+  "recommendation": "PARTIAL",
+  "historicalEvidencePreserved": true,
+  "supersedes": "evaluations/reports/p0.4-evidence.json",
+  "fixture": {
+    "id": "P0.4-DASHBOARD",
+    "version": "0.1.1-remediation",
+    "applicationTreeDigest": "c53e97d12cf2d55cca1718709545bc159138a68597ee02274f9901f78bef8205",
+    "sourceFiles": [
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/app.js",
+        "sha256": "c36904dacb21db5a14d7263c576d014b033136ce0cdd4406b24b245b7370b946",
+        "bytes": 9784
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/index.html",
+        "sha256": "48263c8d89f3b6146063ce29c0018e8bbf57ab5ccd3c1e1f34dc1f2c9bcdb9df",
+        "bytes": 5997
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/styles.css",
+        "sha256": "5163b4da9a67d205cc4f77346204d4522166b46961f09bd04a3b32d95b460077",
+        "bytes": 9475
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/server.mjs",
+        "sha256": "51f60f87ad5f7125f1be2c1d89f265002a58011ee5a606eaa50ee402374257cf",
+        "bytes": 1210
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/tests/p0.4.spec.mjs",
+        "sha256": "7a6758239854c5e6c4179c7ad1048dbd0f1853020e86b4f4daa66b97f4204a2b",
+        "bytes": 10533
+      }
+    ],
+    "configurationFiles": [
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/package.json",
+        "sha256": "8524677b73edb92dc50f093b9920b31689839977f1f7ae772334a8fe78648528",
+        "bytes": 355
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/package-lock.json",
+        "sha256": "24656e881e25824ee15babbe78fb6f5eec9155fe1f1520a8bf5faa8f75d65396",
+        "bytes": 2650
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/playwright.config.mjs",
+        "sha256": "8ae3eca230b19b7ece63aa5d605607e089cc05c4cb2b805f413f4422e4b4aeaa",
+        "bytes": 702
+      }
+    ],
+    "contractFiles": [
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/contract.json",
+        "sha256": "60a02a7dfa70550716c5e7200fe5c9597c38cce29894f71b1a9c8f0e45c0a8c4",
+        "bytes": 2052
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/task-authorization.json",
+        "sha256": "229151c3d1264a5a758e13467d317783069246d86e2ac752ba0209dd68cf68ad",
+        "bytes": 607
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/remediation-task-authorization.json",
+        "sha256": "b8cacd38e3278753f0fdb7fe78491c326fd4b3d68f7de02e1544e38e0efee315",
+        "bytes": 818
+      },
+      {
+        "path": "evaluations/fixtures/p0.4-dashboard/remediation-task-authorization-v2.json",
+        "sha256": "c8f742ea7d54cf792ce516362cea5fe83e13371d855a27e3e15e3ea9e73156b0",
+        "bytes": 1275
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "evaluations/fixtures/p0.4-dashboard/artifacts/clean-desktop.png",
+      "sha256": "445fb6419f00fd401d6a4cc6cb90fb924f499e4692f5dbc1438bf04836314984",
+      "bytes": 119270,
+      "scenario": "clean-reference-desktop",
+      "status": "current"
+    },
+    {
+      "path": "evaluations/fixtures/p0.4-dashboard/artifacts/clean-mobile.png",
+      "sha256": "b5fe1bd2bf808e681b6b723cf5eee6d673d37a66e0f16d2c6c83101b105d2c7f",
+      "bytes": 86832,
+      "scenario": "clean-reference-mobile",
+      "status": "current"
+    },
+    {
+      "path": "evaluations/fixtures/p0.4-dashboard/artifacts/defective-desktop.png",
+      "sha256": "991ae1b1325005c34a4eeccba4f8a96d759aa18fcb821f9d0c557ba335dcac92",
+      "bytes": 111021,
+      "scenario": "defective-desktop",
+      "status": "current"
+    },
+    {
+      "path": "evaluations/fixtures/p0.4-dashboard/artifacts/defective-mobile.png",
+      "sha256": "e05ce72847f862ae4a0c9bb4fd3b2f6e45823c456f94a7909a2e52fca7548404",
+      "bytes": 88172,
+      "scenario": "defective-mobile",
+      "status": "current; intentional-overflow-affects-full-page-width"
+    },
+    {
+      "path": "evaluations/fixtures/p0.4-dashboard/artifacts/p0.4-capture-manifest.json",
+      "sha256": "8854af66447b0b3c8d36a7a5636e1fc52bc261eeb7e370ef557a60a93180147c",
+      "bytes": 931,
+      "scenario": "viewport-and-image-dimensions",
+      "status": "current"
+    },
+    {
+      "path": "evaluations/fixtures/p0.4-dashboard/artifacts/p0.4-browser-trace.zip",
+      "sha256": "4b6102d7472f5c8c1b05222aa8deceeef6e59fea95ef84c9dc0cad1204a016fc",
+      "bytes": 106855,
+      "scenario": "clean-and-defective-evidence-capture",
+      "status": "current"
+    },
+    {
+      "path": "evaluations/fixtures/p0.4-dashboard/artifacts/pre-remediation-defective-desktop.png",
+      "sha256": "e05ce72847f862ae4a0c9bb4fd3b2f6e45823c456f94a7909a2e52fca7548404",
+      "bytes": 88172,
+      "scenario": "historical-pre-remediation-input",
+      "status": "historical; superseded-by-corrected-capture"
+    }
+  ],
+  "captureCorrection": {
+    "incorrectHistoricalArtifact": "evaluations/fixtures/p0.4-dashboard/artifacts/pre-remediation-defective-desktop.png",
+    "correctedCaptureManifest": "evaluations/fixtures/p0.4-dashboard/artifacts/p0.4-capture-manifest.json",
+    "viewportAndImageDimensionsRecordedSeparately": true
+  },
+  "blindQa": {
+    "groundTruthProvided": false,
+    "expectedFindingsProvided": false,
+    "defectInjectionSourceProvided": false,
+    "runtimeOnlyMaterials": true,
+    "securityIsolationClaim": false
+  },
+  "evidenceValidation": {
+    "validator": "tools/verification/validate_p0_4_evidence.py",
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_p0_4_evidence",
+    "checks": [
+      "current evidence",
+      "CSS staleness",
+      "JavaScript staleness",
+      "artifact tampering",
+      "unchanged re-verification"
+    ]
+  },
+  "implementationExecution": {
+    "skill": "ui-implementation",
+    "contexts": [
+      "fresh authorized source-edit context",
+      "fresh authorized focus-preservation context",
+      "fresh authorized list-semantics context"
+    ],
+    "changedPath": "evaluations/fixtures/p0.4-dashboard/app.js",
+    "filesystemWriteRestrictionSeparateFromImpactBoundary": true,
+    "p03ResolverAdapter": "not added; P0.3 schema is not directly compatible with this fixture contract"
+  },
+  "deterministicVerification": {
+    "playwrightCommand": "npm test -- --reporter=line",
+    "result": "11 passed",
+    "captureViewportRecords": "artifacts/p0.4-capture-manifest.json",
+    "p01ToP03AndEvidenceCommand": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v",
+    "p01ToP03AndEvidenceResult": "32 passed",
+    "evidenceValidatorCommand": "PYTHONDONTWRITEBYTECODE=1 python3 tools/verification/validate_p0_4_evidence.py --manifest evaluations/reports/p0.4-remediation-evidence.json --root .",
+    "evidenceValidatorResult": "passed; applicationTreeDigest a91eea51c702bc62bf7270fa7435c4153df3958e6abee304715a8d961e17db06"
+  },
+  "hostVerification": {
+    "host": "Codex CLI 0.172.0",
+    "provider": "Codex with project-local Playwright 1.65.1 and Chromium 159.0.8154.6",
+    "visualContext": {
+      "skills": [
+        "visual-qa",
+        "design-contract"
+      ],
+      "materials": [
+        "four rendered PNG attachments",
+        "contract.json"
+      ],
+      "excluded": [
+        "application source",
+        "tests",
+        "ground truth",
+        "defect catalog",
+        "deterministic assertions"
+      ],
+      "result": "directly inspected all four captures; objective overflow, clipping, typography, and accent findings reported"
+    },
+    "interactionContext": {
+      "skills": [
+        "interaction-qa",
+        "design-contract"
+      ],
+      "materials": [
+        "running local application",
+        "package metadata",
+        "Playwright and axe dependencies"
+      ],
+      "excluded": [
+        "application source",
+        "tests",
+        "ground truth",
+        "defect catalog",
+        "deterministic assertions"
+      ],
+      "result": "real navigation, controls, keyboard paths, recovery paths, runtime console collection, and axe scans executed"
+    },
+    "accessibilityScan": {
+      "engine": "axe-core 4.14.1 via @axe-core/playwright",
+      "preSemanticFix": {
+        "cleanViolations": 1,
+        "defectiveViolations": 1,
+        "violation": "minor aria-allowed-role on four article project rows"
+      },
+      "clean": {
+        "passes": 39,
+        "violations": 0,
+        "incompleteRuleGroups": 2
+      },
+      "defective": {
+        "passes": 39,
+        "violations": 0,
+        "incompleteRuleGroups": 2
+      },
+      "status": "actual post-edit agent-driven scan completed; incomplete contrast and accessible-name checks remain unresolved"
+    },
+    "executionMode": "authorized disposable-fixture escalation; native in-app Browser unavailable; normal read-only loopback limitation retained"
+  },
+  "limitations": [
+    "Native in-app Browser tooling remained unavailable.",
+    "Normal read-only Codex execution could not launch Chromium or reach loopback; disposable-fixture escalated execution was used.",
+    "Runtime-only blind contexts do not establish security-grade source hiding.",
+    "No arbitrary source-code semantic analysis, production authentication, mutation guard, or completion hook was added.",
+    "The fixture-specific ground truth does not establish general UI quality or user research."
+  ],
+  "evidenceReferences": [
+    "docs/milestones/P0.4-remediation-report.md",
+    "evaluations/reports/p0.4-remediation-findings.json",
+    "evaluations/fixtures/p0.4-dashboard/artifacts/p0.4-capture-manifest.json"
+  ]
+}
