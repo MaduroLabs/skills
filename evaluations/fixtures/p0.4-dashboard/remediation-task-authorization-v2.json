@@ -1,0 +1,32 @@
+{
+  "taskId": "P0.4-REMEDIATION-002",
+  "layer": "task-authorization",
+  "actor": "ui-implementation-agent",
+  "authority": "delegated",
+  "designSurfaceScope": ["dashboard"],
+  "semanticImpactBoundary": [
+    "dashboard.projects.empty-state.visible-count",
+    "dashboard.projects.user-text-rendering",
+    "dashboard.projects.selection-focus",
+    "dashboard.projects.archive-focus",
+    "dashboard.projects.list-semantics",
+    "dashboard.evidence.capture"
+  ],
+  "filesystemWriteRestrictions": [
+    "evaluations/fixtures/p0.4-dashboard/app.js",
+    "evaluations/fixtures/p0.4-dashboard/tests/p0.4.spec.mjs",
+    "evaluations/fixtures/p0.4-dashboard/playwright.config.mjs",
+    "evaluations/fixtures/p0.4-dashboard/artifacts/",
+    "evaluations/reports/",
+    "docs/milestones/"
+  ],
+  "protectedBehaviorIds": [
+    "P04-SINGLE-SUBMIT",
+    "P04-KEYBOARD-REACHABILITY",
+    "P04-SELECTION-CONSISTENCY",
+    "P04-DESTRUCTIVE-CONFIRM"
+  ],
+  "authorizedOperations": ["modify", "interact", "inspect", "screenshot", "resize", "accessibility.scan", "evidence.capture"],
+  "changeIntent": "Harden runtime evidence and the existing dashboard fixture without removing intentional defective-variant signals.",
+  "approvalReference": "P0.4 Coordinator remediation authorization"
+}

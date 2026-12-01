@@ -48,32 +48,37 @@ function filteredProjects() {
 
 function renderProjects() {
   const visible = filteredProjects();
-  visibleCount.textContent = `${visible.length} shown`;
+  visibleCount.textContent = `${projectList.hidden ? 0 : visible.length} shown`;
   projectList.innerHTML = visible.map((project) => `
-    <article class="project-row${state.selected.has(project.id) ? " is-selected" : ""}" role="listitem" data-project-id="${project.id}">
-      <input type="checkbox" data-select-project="${project.id}" aria-label="Select ${project.name}" ${state.selected.has(project.id) ? "checked" : ""} />
+    <li class="project-row${state.selected.has(project.id) ? " is-selected" : ""}" data-project-id="${project.id}">
+      <input type="checkbox" data-select-project="${project.id}" ${state.selected.has(project.id) ? "checked" : ""} />
       <div class="project-main">
         <div class="project-kicker"><span class="decorative-sparkle" aria-hidden="true">✦</span>${project.owner}</div>
-        <button class="project-name" data-open-project="${project.id}" type="button">${project.name}</button>
+        <button class="project-name" data-open-project="${project.id}" type="button"></button>
         <p class="project-description">${project.description}</p>
       </div>
       <span class="project-status ${project.status}">${formatStatus(project.status)}</span>
-      <button class="icon-button" data-archive-project="${project.id}" type="button" aria-label="Archive ${project.name}">⋯</button>
-    </article>
+      <button class="icon-button" data-archive-project="${project.id}" type="button">⋯</button>
+    </li>
   `).join("");
 
-  projectList.querySelectorAll("[data-select-project]").forEach((checkbox) => {
+  projectList.querySelectorAll("[data-select-project]").forEach((checkbox, index) => {
+    checkbox.setAttribute("aria-label", `Select ${visible[index].name}`);
     checkbox.addEventListener("change", () => {
-      if (checkbox.checked) state.selected.add(checkbox.dataset.selectProject);
-      else state.selected.delete(checkbox.dataset.selectProject);
+      const projectId = checkbox.dataset.selectProject;
+      if (checkbox.checked) state.selected.add(projectId);
+      else state.selected.delete(projectId);
       updateSelection();
       renderProjects();
+      projectList.querySelector(`[data-select-project="${CSS.escape(projectId)}"]`)?.focus({ preventScroll: true });
     });
   });
-  projectList.querySelectorAll("[data-open-project]").forEach((button) => {
+  projectList.querySelectorAll("[data-open-project]").forEach((button, index) => {
+    button.textContent = visible[index].name;
     button.addEventListener("click", () => announce(`${button.textContent} selected for inspection`));
   });
-  projectList.querySelectorAll("[data-archive-project]").forEach((button) => {
+  projectList.querySelectorAll("[data-archive-project]").forEach((button, index) => {
+    button.setAttribute("aria-label", `Archive ${visible[index].name}`);
     button.addEventListener("click", () => {
       state.selected.clear();
       state.selected.add(button.dataset.archiveProject);
@@ -99,6 +104,7 @@ function setState(nextState) {
   if (nextState === "loading") {
     statePanel.innerHTML = `<p class="state-title">Loading projects</p><p class="state-copy">Reconnecting to the local workspace…</p>`;
   } else if (nextState === "empty") {
+    visibleCount.textContent = "0 shown";
     statePanel.innerHTML = `<p class="state-title">No projects match</p><p class="state-copy">Try a different search or clear the current filters.</p><button class="secondary-button" id="empty-clear" type="button">Clear filters</button>`;
     document.querySelector("#empty-clear").addEventListener("click", clearFilters);
   } else if (nextState === "error") {
@@ -145,7 +151,11 @@ function archiveSelectedProjects() {
   updateSelection();
   renderProjects();
   announce(`${count} project${count === 1 ? "" : "s"} archived`);
-  if (confirmDialog.open) confirmDialog.close();
+  if (confirmDialog.open) {
+    confirmDialog.close();
+    const focusTarget = dialogTrigger?.isConnected && !dialogTrigger.disabled ? dialogTrigger : searchInput;
+    focusTarget.focus();
+  }
 }
 
 document.querySelectorAll("[data-view]").forEach((button) => {
